@@ -205,8 +205,8 @@
     background: rgba(255,255,255,0.14); border-radius: 9999px;
     pointer-events: none;
     opacity: 0;
-    transition: transform 0.38s cubic-bezier(0.16,1,0.3,1),
-                width   0.38s cubic-bezier(0.16,1,0.3,1),
+    transition: transform 0.24s cubic-bezier(0.16,1,0.3,1),
+                width   0.24s cubic-bezier(0.16,1,0.3,1),
                 opacity 0.15s ease;
     will-change: transform, width, opacity;
   }
@@ -342,12 +342,13 @@
   /* ══ Mobile ══════════════════════════════════════════════════════════════ */
   @media (max-width: 767px) {
 
-    /* Full-width, slightly thicker pill */
+    /* Full-width, slightly thicker pill with clean concentric end-caps */
     #rcsc-nav {
-      left: 10px;
-      right: 10px;
+      left: 8px;
+      right: 8px;
+      box-sizing: border-box;
       transform: none;
-      padding: 8px 10px 8px 6px; /* extra right so hamburger isn't clipped */
+      padding: 6px;
       gap: 4px;
     }
 
@@ -363,13 +364,14 @@
     #rcsc-nav .n-logo { padding-right: 0; }
     #rcsc-nav .n-logo img { width: 34px; height: 34px; }
 
-    /* Links area: fill space, no inner background */
+    /* Links area: fill space cleanly without pushing hamburger past right edge */
     #rcsc-nav .n-links {
       flex: 1;
+      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 1px;
       background: none;
       border-radius: 0;
       padding: 0;
@@ -386,29 +388,29 @@
     #rcsc-nav .n-link {
       flex-direction: row;
       justify-content: center;
-      padding: 8px 10px;
-      gap: 5px;
+      padding: 8px 7px;
+      gap: 4px;
       color: rgba(255,255,255,0.4);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 500;
     }
     #rcsc-nav .n-link:hover,
     #rcsc-nav .n-link.n-active { color: #fff; }
-    #rcsc-nav .n-link.n-active { padding: 8px 14px; }
+    #rcsc-nav .n-link.n-active { padding: 8px 11px; }
 
     /* Icons: show */
     .n-icon { display: flex; }
-    .n-icon svg { width: 20px; height: 20px; }
+    .n-icon svg { width: 18px; height: 18px; }
 
-    /* Text label: collapsed → expands on active (sideways) */
+    /* Text label: collapsed → expands on active */
     .n-text {
       display: block;
       max-width: 0;
       overflow: hidden;
       opacity: 0;
       white-space: nowrap;
-      transition: max-width 0.4s cubic-bezier(0.16,1,0.3,1),
-                  opacity   0.25s ease 0.08s;
+      transition: max-width 0.24s cubic-bezier(0.16,1,0.3,1),
+                  opacity   0.16s ease;
     }
     .n-link.n-active .n-text {
       max-width: 72px;
@@ -422,12 +424,20 @@
     /* Mobile-only items: show */
     .n-mobile-only { display: flex !important; }
 
-    /* Hamburger: show */
+    /* Hamburger: concentric with outer pill end-cap */
     .n-menu-wrap { display: flex; align-items: center; }
+    .n-menu-btn { width: 36px; height: 36px; }
+    .n-menu-btn svg { width: 17px; height: 17px; }
 
     /* Bottom nav: remove entirely */
     #rcsc-bottom-nav { display: none !important; }
     body { padding-bottom: 0 !important; }
+  }
+
+  @media (max-width: 359px) {
+    #rcsc-nav .n-link { padding: 7px 5px; font-size: 11.5px; }
+    #rcsc-nav .n-link.n-active { padding: 7px 9px; }
+    .n-menu-btn { width: 34px; height: 34px; }
   }
 </style>
 
@@ -565,8 +575,13 @@
 <script id="rcsc-nav-script">
 (function () {
   /* ── Page detection ──────────────────────────────────────────────────── */
-  const PAGE     = document.documentElement.dataset.page || '';
+  const PAGE      = document.documentElement.dataset.page || '';
   const ACT_PAGES = ['activities','devsprint','chess-hub','science-fest','publication'];
+
+  function normalizePageKey(p) {
+    if (ACT_PAGES.includes(p)) return 'activities';
+    return p;
+  }
 
   function matchesPage(p) {
     if (p === PAGE) return true;
@@ -574,16 +589,31 @@
     return false;
   }
 
+  function isVisible(el) {
+    return !!(el && (el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0));
+  }
+
   /* ── Sliding pill ────────────────────────────────────────────────────── */
   const topLinks = document.getElementById('n-links');
   const topPill  = document.getElementById('n-pill');
   let topActive  = null;
   let isNavigating = false;
+  let currentActivatedPage = null;
+
+  function getVisibleActiveLink() {
+    if (!topLinks) return null;
+    const actives = topLinks.querySelectorAll('.n-link.n-active');
+    for (let i = 0; i < actives.length; i++) {
+      if (isVisible(actives[i])) return actives[i];
+    }
+    return actives[0] || null;
+  }
 
   function movePill(el, instant) {
     if (!el || !topPill || !topLinks) return;
     const lRect = topLinks.getBoundingClientRect();
     const eRect = el.getBoundingClientRect();
+    if (eRect.width === 0) return;
     const left  = eRect.left - lRect.left;
     if (instant) {
       topPill.style.transition = 'none';
@@ -601,13 +631,17 @@
 
   function activateNav(targetEl, animate) {
     if (!targetEl) return;
+    const pageKey = normalizePageKey(targetEl.dataset.page || '');
+    if (isNavigating && pageKey && currentActivatedPage === pageKey) return;
     isNavigating = true; /* Permanently lock so hover/mouseleave cannot revert */
+    currentActivatedPage = pageKey;
 
-    /* Find corresponding topLink if target is from dropdown or menu */
-    let topLink = targetEl;
-    const pageKey = targetEl.dataset.page;
-    if (topLinks && !topLink.classList.contains('n-link') && pageKey) {
-      topLink = topLinks.querySelector(`.n-link[data-page="${pageKey}"]`) || targetEl;
+    const isMobile = window.innerWidth <= 767;
+    if (isMobile && topLinks) {
+      /* Settle mobile label layout immediately so pill targets full icon + text width together */
+      topLinks.querySelectorAll('.n-link, .n-text').forEach(function(el) {
+        el.style.transition = 'none';
+      });
     }
 
     /* Remove n-active from all items */
@@ -619,12 +653,18 @@
     if (menuBtn) menuBtn.classList.remove('n-active');
     if (menuDrop) menuDrop.querySelectorAll('a').forEach(a => a.classList.remove('n-active'));
 
-    /* Apply active class */
+    /* Apply active class to target and matching desktop/mobile pairs */
     targetEl.classList.add('n-active');
-    if (topLink !== targetEl) topLink.classList.add('n-active');
+    if (topLinks && pageKey) {
+      topLinks.querySelectorAll('.n-link[data-page="' + pageKey + '"]').forEach(l => l.classList.add('n-active'));
+    }
 
-    /* Update topActive reference */
-    topActive = topLinks ? topLinks.querySelector('.n-link.n-active') : null;
+    /* Update topActive reference to the currently visible active link */
+    topActive = getVisibleActiveLink();
+
+    if (isMobile && topLinks) {
+      topLinks.getBoundingClientRect(); /* force reflow so eRect includes expanded text + icon */
+    }
 
     /* Hamburger-specific items (About / Blog) */
     if (pageKey === 'about' || pageKey === 'blog') {
@@ -633,12 +673,17 @@
         topPill.style.width   = '0';
         topPill.style.opacity = '0';
       }
-      return;
+    } else if (topActive && topPill) {
+      /* Move pill to target link (highlights both icon and text together) */
+      movePill(topActive, !animate);
     }
 
-    /* Move pill to target link immediately and stay there */
-    if (topActive && topPill) {
-      movePill(topActive, !animate);
+    if (isMobile && topLinks) {
+      requestAnimationFrame(function() {
+        topLinks.querySelectorAll('.n-link, .n-text').forEach(function(el) {
+          el.style.transition = '';
+        });
+      });
     }
   }
 
@@ -650,13 +695,13 @@
       if (matchesPage(el.dataset.page)) el.classList.add('n-active');
     });
 
-    topActive = topLinks.querySelector('.n-active');
+    topActive = getVisibleActiveLink();
 
     if (topActive) {
       /* Position synchronously on load before paint */
       var isMobile = window.innerWidth <= 767;
       if (isMobile) {
-        topLinks.querySelectorAll('.n-text').forEach(function(t) {
+        topLinks.querySelectorAll('.n-link, .n-text').forEach(function(t) {
           t.style.transition = 'none';
         });
         topLinks.getBoundingClientRect();
@@ -664,7 +709,7 @@
       movePill(topActive, true);
       if (isMobile) {
         setTimeout(function() {
-          topLinks.querySelectorAll('.n-text').forEach(function(t) {
+          topLinks.querySelectorAll('.n-link, .n-text').forEach(function(t) {
             t.style.transition = '';
           });
         }, 50);
@@ -690,8 +735,18 @@
     });
 
     window.addEventListener('resize', function() {
+      topActive = getVisibleActiveLink();
       if (topActive) movePill(topActive, true);
     });
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function() {
+        if (!isNavigating) {
+          topActive = getVisibleActiveLink();
+          if (topActive) movePill(topActive, true);
+        }
+      });
+    }
   }
 
   /* Attach click listeners to all navbar links to activate immediately */
@@ -1046,8 +1101,10 @@
             href.endsWith('.pdf')) return;
         link.addEventListener('click', function (e) {
           e.preventDefault();
-          const targetPage = (href.split('#')[0].split('?')[0].split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
-          const navMatch = document.querySelector(`#rcsc-nav [data-page="${targetPage}"]`);
+          const rawPage = (href.split('#')[0].split('?')[0].split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
+          const targetPage = ['activities','devsprint','chess-hub','science-fest','publication'].includes(rawPage) ? 'activities' : rawPage;
+          const navMatches = Array.from(document.querySelectorAll(`#rcsc-nav [data-page="${targetPage}"]`));
+          const navMatch = navMatches.find(el => el.getClientRects().length > 0) || navMatches[0];
           if (navMatch && window.__rcscActivateNav) {
             window.__rcscActivateNav(navMatch, true);
           }
