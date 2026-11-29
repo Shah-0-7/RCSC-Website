@@ -44,24 +44,63 @@
       scroll-behavior: smooth;
     }
 
-    .nav-dropdown-trigger:hover
+    /* Gallery items (Pinterest-style masonry) */
+    .pinterest-masonry {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+    }
 
-    /* Gallery items */
+    @media (min-width: 768px) {
+      .pinterest-masonry {
+        gap: 16px;
+      }
+    }
+
+    .masonry-col {
+      flex: 1 1 0%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .masonry-col {
+        gap: 16px;
+      }
+    }
+
     .gallery-item {
-      transition: opacity 0.4s ease;
+      position: relative;
+      width: 100%;
+      transition: opacity 0.35s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .gallery-item-media {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      background: rgba(128, 128, 128, 0.1);
+      box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.08);
+    }
+
+    html[data-theme="dark"] .gallery-item-media {
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: 0 6px 20px -4px rgba(0, 0, 0, 0.45);
     }
 
     .gallery-item img {
-      transition: transform 0.5s ease;
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
       cursor: pointer;
       display: block;
       width: 100%;
-      height: 100%;
-      object-fit: cover;
+      height: auto;
     }
 
-    .gallery-item img:hover {
-      transform: scale(1.05);
+    .gallery-item:hover .gallery-item-media img {
+      transform: scale(1.03);
     }
 
     /* Tab buttons */
@@ -934,10 +973,10 @@
   </div>
 
   <!-- GALLERY GRID -->
-  <main class="container mx-auto px-4 pb-20">
+  <main class="w-full max-w-[1600px] mx-auto px-2.5 sm:px-4 lg:px-6 pb-20">
 
     <!-- DYNAMIC ALBUMS (from Dashboard & Cloud) -->
-    <div id="dynamicAlbums" class="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 space-y-4"></div>
+    <div id="dynamicAlbums" class="pinterest-masonry"></div>
 
     <!-- Empty State -->
     <div id="galleryEmpty" class="hidden text-center py-20">
@@ -1023,16 +1062,89 @@
   </footer>
 
   <script>
-    // ── FILTER ──────────────────────────────────────────────
+    // ── FILTER & MASONRY STATE ──────────────────────────────
+    let currentGalleryFilter = 'all';
+    let galleryItemOrder = [];
+
+    function getMasonryColCount() {
+      const w = window.innerWidth;
+      if (w >= 1400) return 5;
+      if (w >= 1024) return 4;
+      if (w >= 640) return 3;
+      return 2;
+    }
+
+    window.layoutGalleryMasonry = function () {
+      const container = document.getElementById('dynamicAlbums');
+      if (!container) return;
+
+      const visibleItems = galleryItemOrder.filter(item =>
+        currentGalleryFilter === 'all' || item.dataset.event === currentGalleryFilter
+      );
+
+      container.innerHTML = '';
+      if (!visibleItems.length) {
+        buildIndex();
+        return;
+      }
+
+      const colCount = getMasonryColCount();
+      const cols = [];
+      const colHeights = new Array(colCount).fill(0);
+
+      for (let c = 0; c < colCount; c++) {
+        const col = document.createElement('div');
+        col.className = 'masonry-col';
+        container.appendChild(col);
+        cols.push(col);
+      }
+
+      visibleItems.forEach((item, idx) => {
+        const img = item.querySelector('img');
+        let ratio = 1;
+        if (img && img.complete && img.naturalWidth > 0) {
+          ratio = img.naturalHeight / img.naturalWidth;
+        }
+        let targetCol = 0;
+        for (let c = 1; c < colCount; c++) {
+          if (colHeights[c] < colHeights[targetCol]) targetCol = c;
+        }
+        cols[targetCol].appendChild(item);
+        colHeights[targetCol] += ratio + 0.08;
+      });
+
+      buildIndex();
+    };
+
+    let masonryRelayoutTimer = null;
+    window.scheduleGalleryRelayout = function () {
+      clearTimeout(masonryRelayoutTimer);
+      masonryRelayoutTimer = setTimeout(() => {
+        window.layoutGalleryMasonry();
+      }, 60);
+    };
+
+    let lastMasonryCols = getMasonryColCount();
+    window.addEventListener('resize', () => {
+      const nextCols = getMasonryColCount();
+      if (nextCols !== lastMasonryCols) {
+        lastMasonryCols = nextCols;
+        window.layoutGalleryMasonry();
+      }
+    });
+
     function filterGallery(btn, event) {
       document.querySelectorAll('.tab-pill').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.querySelectorAll('.gallery-item').forEach(item => {
-        const show = event === 'all' || item.dataset.event === event;
-        item.style.display = show ? '' : 'none';
-        if (show) { item.style.opacity = 0; requestAnimationFrame(() => { item.style.transition = 'opacity 0.4s'; item.style.opacity = 1; }); }
+      if (btn) btn.classList.add('active');
+      currentGalleryFilter = event || 'all';
+      window.layoutGalleryMasonry();
+      document.querySelectorAll('#dynamicAlbums .gallery-item').forEach(item => {
+        item.style.opacity = 0;
+        requestAnimationFrame(() => {
+          item.style.transition = 'opacity 0.35s ease';
+          item.style.opacity = 1;
+        });
       });
-      buildIndex();
     }
 
     // ── LIGHTBOX ─────────────────────────────────────────────
@@ -1040,8 +1152,8 @@
     let currentIdx = 0;
 
     window.buildIndex = function() {
-      visibleImgs = [...document.querySelectorAll('.gallery-item')]
-        .filter(el => el.style.display !== 'none')
+      visibleImgs = galleryItemOrder
+        .filter(el => currentGalleryFilter === 'all' || el.dataset.event === currentGalleryFilter)
         .flatMap(el => [...el.querySelectorAll('img')]);
     };
     buildIndex();
@@ -1156,6 +1268,7 @@
         }
         if (emptyState) emptyState.classList.add('hidden');
         container.innerHTML = '';
+        galleryItemOrder = [];
         document.querySelectorAll('.dynamic-album-tab').forEach(b => b.remove());
 
         albums.forEach(album => {
@@ -1168,38 +1281,49 @@
             btn.onclick = function () { filterGallery(this, album.id); };
             tabContainer.appendChild(btn);
           }
-          // Add photos as masonry gallery items
+          // Add photos as Pinterest-style masonry gallery items
           album.photos.forEach((src, i) => {
             const div = document.createElement('div');
-            div.className = 'gallery-item break-inside-avoid mb-4 overflow-hidden rounded-2xl group relative cursor-pointer shadow-md hover:shadow-2xl transition-all duration-300 rcsc-card-hover';
+            div.className = 'gallery-item group cursor-pointer';
             div.dataset.event = album.id;
             div.dataset.albumName = album.name;
+
+            const media = document.createElement('div');
+            media.className = 'gallery-item-media';
 
             const img = document.createElement('img');
             img.src = src;
             img.alt = album.name + ' photo ' + (i + 1);
-            img.className = 'w-full h-auto object-cover rounded-2xl group-hover:scale-105 transition-transform duration-500 block';
             img.dataset.caption = album.name + ' · Photo ' + (i + 1);
             img.dataset.album = album.name;
-            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.addEventListener('load', function () {
+              if (typeof window.scheduleGalleryRelayout === 'function') {
+                window.scheduleGalleryRelayout();
+              }
+            });
 
             // Hover overlay (album name only)
             const overlay = document.createElement('div');
-            overlay.className = 'absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl p-4 flex flex-col justify-end text-white pointer-events-none';
+            overlay.className = 'absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 p-3 md:p-4 flex flex-col justify-end text-white pointer-events-none';
             overlay.innerHTML = `
-              <div class="text-sm font-bold text-white tracking-wide font-medium">
+              <div class="text-xs md:text-sm font-bold text-white tracking-wide">
                 ${album.name}
               </div>
             `;
 
-            div.appendChild(img);
-            div.appendChild(overlay);
+            media.appendChild(img);
+            media.appendChild(overlay);
+            div.appendChild(media);
             div.onclick = function () { openLightbox(img); };
             img.onclick = function (e) { e.stopPropagation(); openLightbox(img); };
-            container.appendChild(div);
+            galleryItemOrder.push(div);
           });
         });
-        if (typeof buildIndex === 'function') buildIndex();
+
+        if (typeof window.layoutGalleryMasonry === 'function') {
+          window.layoutGalleryMasonry();
+        }
       }
 
       // 1. Instant local render (use cached albums or default authentic albums)
