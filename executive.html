@@ -34,7 +34,6 @@
     }
     body { font-family: 'Inter', sans-serif; }
     html { scroll-behavior: smooth; }
-    .nav-dropdown-trigger:hover
 
     .faculty-avatar {
       width: 210px;
@@ -62,6 +61,7 @@
       cursor: pointer;
     }
     .exec-member-avatar {
+      position: relative;
       width: 175px;
       height: 175px;
       border-radius: 50%;
@@ -74,9 +74,82 @@
       box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
       transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
+    .exec-hover-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      padding: 0.75rem;
+    }
+    .exec-hover-overlay span {
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+    }
     .exec-member-item:hover .exec-member-avatar {
       transform: scale(1.05);
       box-shadow: 0 14px 30px rgba(59, 130, 246, 0.22);
+    }
+    .exec-member-item:hover .exec-hover-overlay {
+      opacity: 1;
+    }
+
+    /* Digital ID Card Modal */
+    #execIdModal {
+      transition: opacity 0.24s ease;
+    }
+    #execIdCard {
+      background: #ffffff;
+      color: #111827;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease;
+    }
+    html[data-theme="dark"] #execIdCard {
+      background: #141416 !important;
+      color: #f9fafb !important;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    html[data-theme="dark"] #execIdCloseBtn {
+      background: rgba(255, 255, 255, 0.1) !important;
+      color: #e5e7eb !important;
+    }
+    html[data-theme="dark"] #execIdCloseBtn:hover {
+      background: rgba(59, 130, 246, 0.25) !important;
+      color: #60a5fa !important;
+    }
+    #idCardWatermark {
+      filter: contrast(1.35) brightness(0.92);
+      opacity: 1;
+    }
+    html[data-theme="dark"] #idCardWatermark {
+      filter: invert(1) brightness(1.8) contrast(1.2);
+      opacity: 0.75;
+    }
+    .id-social-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      color: #4b5563;
+      transition: transform 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+    .id-social-btn:hover {
+      color: #3b82f6;
+      transform: translateY(-2px);
+    }
+    html[data-theme="dark"] .id-social-btn {
+      color: #d1d5db;
+    }
+    html[data-theme="dark"] .id-social-btn:hover {
+      color: #60a5fa;
     }
 
     @media(max-width: 640px) {
@@ -901,6 +974,72 @@
     </div>
   </section>
 
+  <!-- ═══════════════════ DIGITAL ID CARD MODAL ═══════════════════ -->
+  <div id="execIdModal"
+    class="fixed inset-0 z-[10000] hidden items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-6 opacity-0"
+    onclick="closeExecIdModal()">
+    <div id="execIdCard"
+      class="relative w-full max-w-[920px] max-h-[92vh] overflow-y-auto md:overflow-hidden rounded-3xl shadow-2xl scale-95 opacity-0"
+      onclick="event.stopPropagation()">
+
+      <!-- Subtle RCSC Crest Watermark (Bottom-Left) -->
+      <img id="idCardWatermark" src="rcsc-watermark-logo.svg" alt=""
+        class="pointer-events-none select-none absolute -bottom-12 -left-10 w-[58%] max-w-[440px] opacity-95 -z-0" />
+
+      <!-- Top-Left Close Button -->
+      <button id="execIdCloseBtn" type="button" onclick="closeExecIdModal()" aria-label="Close ID Card"
+        class="absolute left-5 top-5 z-20 w-9 h-9 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-600 flex items-center justify-center text-gray-700 transition cursor-pointer">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 384 512">
+          <path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z" />
+        </svg>
+      </button>
+
+      <!-- Top-Right Committee Session Header -->
+      <div class="relative md:absolute md:right-8 md:top-6 z-10 text-right px-6 pt-5 md:p-0">
+        <p class="text-xs sm:text-sm font-bold tracking-wide text-gray-800">Executive Committee</p>
+        <h3 id="idCardYear" class="font-Bebas text-4xl sm:text-[2.75rem] leading-none text-blue-500 tracking-wide">2025-2026</h3>
+      </div>
+
+      <!-- Main ID Card Layout -->
+      <div class="relative z-10 flex flex-col md:flex-row items-center md:items-stretch gap-6 md:gap-8 px-6 sm:px-10 pt-6 pb-8 md:pt-16 md:pb-8 md:min-h-[470px]">
+        <!-- Left: Portrait -->
+        <div class="w-full md:w-[44%] flex items-center justify-center md:items-end md:justify-center flex-shrink-0">
+          <div id="idCardPhotoWrap"
+            class="w-52 h-52 sm:w-64 sm:h-64 md:w-72 md:h-72 rounded-2xl overflow-hidden bg-gray-100 flex items-center justify-center shadow-lg border border-black/5">
+          </div>
+        </div>
+
+        <!-- Right: Identity, Details & Socials -->
+        <div class="w-full md:w-[56%] flex flex-col justify-between md:pt-14 text-center md:text-left">
+          <div>
+            <h2 id="idCardName" class="font-Bebas text-4xl sm:text-5xl tracking-wide uppercase leading-none text-gray-900"></h2>
+            <div id="idCardPos" class="text-blue-500 font-semibold text-base sm:text-lg mt-1.5"></div>
+            <div id="idCardDept" class="text-gray-600 text-sm sm:text-base mt-1"></div>
+          </div>
+
+          <div class="mt-8 md:mt-10 flex flex-col items-center md:items-end text-center md:text-right space-y-3.5 text-sm">
+            <div>
+              <div class="font-bold text-gray-900">Roll</div>
+              <div id="idCardRoll" class="text-gray-500 mt-0.5">—</div>
+            </div>
+            <div>
+              <div class="font-bold text-gray-900">Mobile No.</div>
+              <div id="idCardPhone" class="text-gray-500 mt-0.5">—</div>
+            </div>
+            <div>
+              <div class="font-bold text-gray-900">E-mail</div>
+              <div id="idCardEmail" class="text-gray-500 mt-0.5 break-all">—</div>
+            </div>
+            <div>
+              <div class="font-bold text-gray-900 mb-1">Socials</div>
+              <div id="idCardSocials" class="flex items-center justify-center md:justify-end gap-2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- FOOTER -->
   <footer class="relative bg-[#1F1F1F] text-base">
     <span class="absolute bottom-3 left-3 mt-7 text-xs text-zinc-700 sm:text-center">&copy; 2026 <a class="hover:underline" href="index.html">RCSC&trade;</a>. All Rights Reserved. <a href="dashboard.html" class="ml-2 opacity-40 hover:opacity-100 hover:text-blue-400 transition-opacity">Admin</a></span>
@@ -1010,6 +1149,155 @@
 
     let execStore = DEFAULT_EXEC;
     let selectedSession = '2025–2026';
+    let renderedMembers = [];
+    let renderedSessionYear = '2025-2026';
+
+    function escHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function formatSafeUrl(url) {
+      const u = String(url || '').trim();
+      if (!u) return '';
+      if (/^https?:\/\//i.test(u)) return u;
+      return 'https://' + u;
+    }
+
+    window.openExecIdModal = function(memberId) {
+      const m = renderedMembers.find(item => item.id === memberId);
+      if (!m) return;
+
+      const modal = document.getElementById('execIdModal');
+      const card = document.getElementById('execIdCard');
+      if (!modal || !card) return;
+
+      // Session year (hyphenated like 2025-2026)
+      const yearEl = document.getElementById('idCardYear');
+      if (yearEl) yearEl.textContent = normYear(renderedSessionYear);
+
+      // Photo
+      const photoWrap = document.getElementById('idCardPhotoWrap');
+      if (photoWrap) {
+        if (m.photo) {
+          photoWrap.innerHTML = `<img src="${escHtml(m.photo)}" alt="${escHtml(m.name)}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<svg class=\\'w-24 h-24 text-gray-400\\' fill=\\'currentColor\\' viewBox=\\'0 0 24 24\\'><path d=\\'M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z\\'/></svg>'" />`;
+        } else {
+          photoWrap.innerHTML = `<svg class="w-24 h-24 text-gray-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>`;
+        }
+      }
+
+      // Name with last word highlighted in blue
+      const nameEl = document.getElementById('idCardName');
+      if (nameEl) {
+        const parts = String(m.name || 'Member Name').trim().split(/\s+/);
+        if (parts.length > 1) {
+          const last = parts.pop();
+          nameEl.innerHTML = `${escHtml(parts.join(' '))} <span class="text-blue-500">${escHtml(last)}</span>`;
+        } else {
+          nameEl.textContent = parts[0] || 'Member Name';
+        }
+      }
+
+      // Position & Department
+      const posEl = document.getElementById('idCardPos');
+      if (posEl) posEl.textContent = m.position || 'Executive Member';
+
+      const deptEl = document.getElementById('idCardDept');
+      if (deptEl) {
+        const cleanDept = String(m.dept || '').replace(/^Department\s+of\s+/i, '').trim();
+        deptEl.innerHTML = cleanDept
+          ? `Department of <span class="text-blue-500 font-medium">${escHtml(cleanDept)}</span>`
+          : '';
+      }
+
+      // Roll, Phone, Email
+      const rollEl = document.getElementById('idCardRoll');
+      if (rollEl) rollEl.textContent = m.roll ? String(m.roll) : '—';
+
+      const phoneEl = document.getElementById('idCardPhone');
+      if (phoneEl) {
+        if (m.phone) {
+          const telHref = String(m.phone).replace(/[^+\d]/g, '');
+          phoneEl.innerHTML = `<a href="tel:${escHtml(telHref)}" class="hover:text-blue-500 transition-colors">${escHtml(m.phone)}</a>`;
+        } else {
+          phoneEl.textContent = '—';
+        }
+      }
+
+      const emailEl = document.getElementById('idCardEmail');
+      if (emailEl) {
+        if (m.email) {
+          emailEl.innerHTML = `<a href="mailto:${escHtml(m.email)}" class="hover:text-blue-500 transition-colors">${escHtml(m.email)}</a>`;
+        } else {
+          emailEl.textContent = '—';
+        }
+      }
+
+      // Socials (Facebook, Instagram, LinkedIn, GitHub)
+      const socialsEl = document.getElementById('idCardSocials');
+      if (socialsEl) {
+        const socialDefs = [
+          {
+            key: 'fb',
+            label: 'Facebook',
+            svg: '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073c0 6.026 4.388 11.02 10.125 11.927v-8.437H7.078v-3.49h3.047V9.418c0-3.024 1.792-4.695 4.533-4.695 1.312 0 2.686.236 2.686.236v2.97h-1.514c-1.491 0-1.956.93-1.956 1.885v2.259h3.328l-.532 3.49h-2.796V24C19.612 23.093 24 18.099 24 12.073z"/></svg>'
+          },
+          {
+            key: 'ig',
+            label: 'Instagram',
+            svg: '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>'
+          },
+          {
+            key: 'linkedin',
+            label: 'LinkedIn',
+            svg: '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>'
+          },
+          {
+            key: 'github',
+            label: 'GitHub',
+            svg: '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>'
+          }
+        ];
+
+        const activeSocials = socialDefs.filter(s => Boolean(m[s.key]));
+        if (activeSocials.length) {
+          socialsEl.innerHTML = activeSocials.map(s =>
+            `<a href="${escHtml(formatSafeUrl(m[s.key]))}" target="_blank" rel="noopener noreferrer" aria-label="${s.label}" title="${s.label}" class="id-social-btn">${s.svg}</a>`
+          ).join('');
+        } else {
+          socialsEl.innerHTML = `<span class="text-xs text-gray-400">No links added</span>`;
+        }
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => {
+        modal.classList.remove('opacity-0');
+        card.classList.remove('scale-95', 'opacity-0');
+      });
+    };
+
+    window.closeExecIdModal = function() {
+      const modal = document.getElementById('execIdModal');
+      const card = document.getElementById('execIdCard');
+      if (!modal || !card) return;
+      modal.classList.add('opacity-0');
+      card.classList.add('scale-95', 'opacity-0');
+      document.body.style.overflow = '';
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }, 220);
+    };
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        const modal = document.getElementById('execIdModal');
+        if (modal && !modal.classList.contains('hidden')) closeExecIdModal();
+      }
+    });
 
     function buildSessionTemplate(year, base) {
       const isUpcoming = year.includes('2026') || year.includes('2027');
@@ -1187,25 +1475,28 @@
       const grid = document.getElementById('execDynamicGrid');
       if (!grid) return;
       const members = sessionData.members || [];
+      renderedMembers = members;
+      renderedSessionYear = displayYear;
       if (!members.length) {
         grid.innerHTML = '<div class="col-span-full py-12 text-center text-gray-400">Executive member list will be updated soon.</div>';
         return;
       }
       grid.innerHTML = members.map(m => `
-        <div class="exec-member-item group">
+        <div class="exec-member-item group" onclick="openExecIdModal('${escHtml(m.id)}')">
           <div class="exec-member-avatar">
             ${m.photo 
-              ? `<img src="${m.photo}" alt="${m.name}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML=AVATAR_SVG" />` 
+              ? `<img src="${escHtml(m.photo)}" alt="${escHtml(m.name)}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML=AVATAR_SVG" />` 
               : AVATAR_SVG}
+            <div class="exec-hover-overlay"><span>Click for Details</span></div>
           </div>
           <div class="font-Bebas text-xl sm:text-2xl tracking-wide text-gray-900 uppercase leading-tight group-hover:text-blue-600 transition-colors">
-            ${m.name || 'Member Name'}
+            ${escHtml(m.name || 'Member Name')}
           </div>
           <div class="text-blue-500 font-semibold text-xs sm:text-sm mt-1">
-            ${m.position || 'Position'}
+            ${escHtml(m.position || 'Position')}
           </div>
           <div class="text-gray-400 text-xs mt-0.5 leading-snug">
-            ${m.dept || ''}
+            ${escHtml(m.dept || '')}
           </div>
         </div>`).join('');
     }

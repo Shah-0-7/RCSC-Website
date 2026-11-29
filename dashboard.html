@@ -2104,11 +2104,27 @@
       const member = id ? (session.members || []).find(m => m.id === id) : null;
       document.getElementById('modalTitle').textContent = member ? `Edit Member (${currentDashboardSession})` : `Add Member (${currentDashboardSession})`;
       document.getElementById('modalBody').innerHTML = `<div class="space-y-4">
-    <div class="grid grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div><label class="form-label">Full Name *</label><input id="ex_name" class="form-input" value="${esc(member?.name || '')}" placeholder="Member's name" /></div>
       <div><label class="form-label">Position *</label><input id="ex_pos" class="form-input" value="${esc(member?.position || '')}" placeholder="e.g. President" /></div>
     </div>
-    <div><label class="form-label">Department</label><input id="ex_dept" class="form-input" value="${esc(member?.dept || '')}" placeholder="e.g. Administration" /></div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div><label class="form-label">Department</label><input id="ex_dept" class="form-input" value="${esc(member?.dept || '')}" placeholder="e.g. Administration" /></div>
+      <div><label class="form-label">Roll</label><input id="ex_roll" class="form-input" value="${esc(member?.roll || '')}" placeholder="e.g. 12616036" /></div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div><label class="form-label">Mobile No.</label><input id="ex_phone" class="form-input" value="${esc(member?.phone || '')}" placeholder="e.g. +8801XXXXXXXXX" /></div>
+      <div><label class="form-label">E-mail</label><input id="ex_email" type="email" class="form-input" value="${esc(member?.email || '')}" placeholder="e.g. member@gmail.com" /></div>
+    </div>
+    <div>
+      <label class="form-label">Social Links</label>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input id="ex_fb" class="form-input text-sm" value="${esc(member?.fb || '')}" placeholder="Facebook URL (https://facebook.com/...)" />
+        <input id="ex_ig" class="form-input text-sm" value="${esc(member?.ig || '')}" placeholder="Instagram URL (https://instagram.com/...)" />
+        <input id="ex_linkedin" class="form-input text-sm" value="${esc(member?.linkedin || '')}" placeholder="LinkedIn URL (https://linkedin.com/in/...)" />
+        <input id="ex_github" class="form-input text-sm" value="${esc(member?.github || '')}" placeholder="GitHub URL (https://github.com/...)" />
+      </div>
+    </div>
     <div>
       <label class="form-label">Photo</label>
       <div class="flex items-center gap-4">
@@ -2147,6 +2163,13 @@
         name,
         position: document.getElementById('ex_pos').value.trim(),
         dept: document.getElementById('ex_dept').value.trim(),
+        roll: document.getElementById('ex_roll').value.trim(),
+        phone: document.getElementById('ex_phone').value.trim(),
+        email: document.getElementById('ex_email').value.trim(),
+        fb: document.getElementById('ex_fb').value.trim(),
+        ig: document.getElementById('ex_ig').value.trim(),
+        linkedin: document.getElementById('ex_linkedin').value.trim(),
+        github: document.getElementById('ex_github').value.trim(),
         photo: document.getElementById('ex_photo').value
       };
       if (id) {
