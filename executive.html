@@ -153,6 +153,7 @@
     }
 
     @media(max-width: 640px) {
+      #faculty-leadership-section { padding-top: 7.25rem !important; }
       .faculty-avatar { width: clamp(134px, 38vw, 156px); height: clamp(134px, 38vw, 156px); }
       .exec-member-avatar { width: clamp(108px, 30vw, 126px); height: clamp(108px, 30vw, 126px); }
     }
@@ -1065,7 +1066,7 @@
 
 
   <!-- ═══════════════════ 1. FACULTY LEADERSHIP ═══════════════════ -->
-  <section class="bg-white pt-24 pb-14 border-b border-gray-100">
+  <section id="faculty-leadership-section" class="bg-white pt-24 pb-6 sm:pb-10">
     <div class="container mx-auto px-4">
       <div class="grid grid-cols-2 items-start gap-x-4 gap-y-8 sm:flex sm:flex-wrap sm:justify-center sm:items-start sm:gap-20 md:gap-28">
         <!-- Principal -->
@@ -1099,15 +1100,15 @@
   </section>
 
   <!-- ═══════════════════ 2. MEET THE EXECUTIVES & SESSION LIST ═══════════════════ -->
-  <section class="py-14 bg-white">
+  <section class="pt-6 pb-14 sm:py-12 bg-white">
     <div class="container mx-auto px-4">
-      <div class="flex flex-col lg:flex-row gap-8 lg:gap-14 items-start">
+      <div class="flex flex-col lg:flex-row gap-6 lg:gap-14 items-start">
 
         <!-- Left: Title + Vertical Session List -->
         <aside class="w-full lg:w-56 flex-shrink-0">
           <div class="lg:sticky lg:top-24">
             <h1 class="font-Bebas text-5xl md:text-6xl tracking-wide text-gray-900 leading-none">MEET THE</h1>
-            <h1 class="font-Bebas text-5xl md:text-6xl tracking-wide text-blue-500 leading-none mt-1 mb-5 lg:mb-8">EXECUTIVES</h1>
+            <h1 class="font-Bebas text-5xl md:text-6xl tracking-wide text-blue-500 leading-none mt-1 mb-4 lg:mb-8">EXECUTIVES</h1>
 
             <!-- Theme-matched Session Dropdown (Mobile / Tablet) -->
             <div id="sessionDropdown" class="relative lg:hidden">
