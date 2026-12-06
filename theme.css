@@ -248,8 +248,41 @@ body.page-leaving > *:not(#rcsc-nav):not(#rcsc-theme-fab):not(#rcsc-pixelblast-c
 
 #rcsc-nav,
 #rcsc-theme-fab,
-#rcsc-pixelblast-canvas,
 #rcsc-contour-canvas {
   opacity: 1 !important;
   animation: none !important;
+}
+
+/* ── PixelBlast Opacity (keeps animated dots crisp without washing out text) ─ */
+#rcsc-pixelblast-canvas {
+  opacity: 0.55 !important;
+  animation: none !important;
+}
+
+html[data-theme="dark"] #rcsc-pixelblast-canvas {
+  opacity: 0.42 !important;
+}
+
+/* ── Foreground Text Readability Over Animated PixelBlast Background ──────── */
+html:not([data-page="dashboard"]) :is(section, main, .container) :is(h1, h2, h3, p),
+html:not([data-page="dashboard"]) body > div :is(h1, h2, h3, p) {
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.92), 0 1px 4px rgba(255, 255, 255, 0.85);
+}
+
+html[data-theme="dark"]:not([data-page="dashboard"]) :is(section, main, .container) :is(h1, h2, h3, p),
+html[data-theme="dark"]:not([data-page="dashboard"]) body > div :is(h1, h2, h3, p) {
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.9);
+}
+
+html:not([data-page="dashboard"]) :is(
+  #rcsc-nav, #rcsc-theme-fab, footer, #execIdModal, #lightbox,
+  #nwslttr_crd, #dwnld_app_container, .blog-section, .dept-card,
+  button, .badge, [class*="bg-blue"], [class*="bg-black"],
+  [class*="bg-gray-9"], [class*="bg-slate-9"], [class*="bg-emerald"], [class*="bg-red"]
+) :is(h1, h2, h3, p, span) {
+  text-shadow: none !important;
+}
+
+html[data-theme="dark"]:not([data-page="dashboard"]) #rcsc-typewriter {
+  color: #d1d5db;
 }

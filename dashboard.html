@@ -609,19 +609,20 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <div>
-                <label class="form-label">Session Year</label>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <label class="form-label mb-0">Session Year</label>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="openAddSessionModal()"
+                      class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-500 hover:bg-blue-500/25 border border-blue-500/30 transition cursor-pointer">+ Add Session</button>
+                    <button type="button" onclick="deleteCurrentSession()" title="Remove selected session"
+                      class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-red-500/15 text-red-500 hover:bg-red-500/25 border border-red-500/30 transition cursor-pointer">Remove</button>
+                  </div>
+                </div>
                 <div class="relative">
                   <select id="execYear" onchange="onDashboardSessionChange(this.value)"
                     class="form-input bg-white cursor-pointer font-bold text-gray-800 pr-8">
                     <option value="2026–2027">2026–2027 (Upcoming)</option>
                     <option value="2025–2026" selected>2025–2026 (Active)</option>
-                    <option value="2024–2025">2024–2025</option>
-                    <option value="2023–2024">2023–2024</option>
-                    <option value="2022–2023">2022–2023</option>
-                    <option value="2021–2022">2021–2022</option>
-                    <option value="2020–2021">2020–2021</option>
-                    <option value="2019–2020">2019–2020</option>
-                    <option value="2018–2019">2018–2019 (Founding)</option>
                   </select>
                 </div>
               </div>
@@ -1821,6 +1822,17 @@
     // ══════════════════════════════════════════════════════════
     // EXECUTIVES
     // ══════════════════════════════════════════════════════════
+    const DEFAULT_SESSION_YEARS = [
+      '2026–2027',
+      '2025–2026',
+      '2024–2025',
+      '2023–2024',
+      '2022–2023',
+      '2021–2022',
+      '2020–2021',
+      '2019–2020',
+      '2018–2019'
+    ];
     let currentDashboardSession = '2025–2026';
 
     function normYear(y) {
@@ -1828,9 +1840,25 @@
       return String(y).trim().replace(/[\u2013\u2014\u2212]/g, '-').replace(/\s+/g, '');
     }
 
+    function formatDisplayYear(y) {
+      return String(y || '').trim().replace(/\s*[-\u2013\u2014\u2212]\s*/g, '–');
+    }
+
+    function sortSessionListDesc(list) {
+      return [...list].sort((a, b) => {
+        const ya = parseInt(normYear(a), 10) || 0;
+        const yb = parseInt(normYear(b), 10) || 0;
+        if (yb !== ya) return yb - ya;
+        return String(b).localeCompare(String(a));
+      });
+    }
+
     function createDefaultDashboardSession(year) {
-      const isUpcoming = year.includes('2026') || year.includes('2027');
-      const isPast = !isUpcoming && !year.includes('2025');
+      const activeNorm = normYear((appData.exec && appData.exec.year) || '2025–2026');
+      const startActive = parseInt(activeNorm, 10) || 2025;
+      const startYear = parseInt(normYear(year), 10) || 2025;
+      const isUpcoming = startYear > startActive;
+      const isPast = startYear < startActive;
       let notice = 'Executive details will be updated soon. Placeholder template shown below.';
       if (isUpcoming) {
         notice = `Executive committee for the ${year} session will be announced prior to the term. Placeholder template shown below.`;
@@ -1867,32 +1895,72 @@
       if (!appData.exec.sessions) {
         appData.exec.sessions = {};
       }
+      if (!Array.isArray(appData.exec.sessionList) || appData.exec.sessionList.length === 0) {
+        const list = [...DEFAULT_SESSION_YEARS];
+        const existingNorms = new Set(list.map(normYear));
+        Object.keys(appData.exec.sessions).forEach(k => {
+          const disp = (appData.exec.sessions[k] && appData.exec.sessions[k].year) || formatDisplayYear(k);
+          if (!existingNorms.has(normYear(disp))) {
+            list.push(disp);
+            existingNorms.add(normYear(disp));
+          }
+        });
+        appData.exec.sessionList = sortSessionListDesc(list);
+      }
       const norm25 = normYear('2025–2026');
-      if (!appData.exec.sessions[norm25]) {
+      const has25InList = appData.exec.sessionList.some(y => normYear(y) === norm25);
+      const has25InMap = Object.keys(appData.exec.sessions).some(k => normYear(k) === norm25);
+      if (has25InList && !has25InMap) {
         appData.exec.sessions[norm25] = JSON.parse(JSON.stringify(appData.exec));
+        delete appData.exec.sessions[norm25].sessions;
+        delete appData.exec.sessions[norm25].sessionList;
         appData.exec.sessions[norm25].year = '2025–2026';
+      }
+      // Keep currentDashboardSession valid
+      const curMatch = appData.exec.sessionList.find(y => normYear(y) === normYear(currentDashboardSession));
+      if (curMatch) {
+        currentDashboardSession = curMatch;
+      } else {
+        const activeMatch = appData.exec.sessionList.find(y => normYear(y) === normYear(appData.exec.year));
+        currentDashboardSession = activeMatch || appData.exec.sessionList[0];
       }
     }
 
     function getSessionObject(year) {
       ensureDashboardSessions();
       const norm = normYear(year);
-      if (!appData.exec.sessions[norm]) {
-        appData.exec.sessions[norm] = createDefaultDashboardSession(year);
+      for (const k in appData.exec.sessions) {
+        if (normYear(k) === norm) {
+          return appData.exec.sessions[k];
+        }
       }
+      appData.exec.sessions[norm] = createDefaultDashboardSession(year);
       return appData.exec.sessions[norm];
+    }
+
+    function renderExecSessionDropdown() {
+      const select = document.getElementById('execYear');
+      if (!select) return;
+      const activeNorm = normYear(appData.exec.year || '2025–2026');
+      const activeStart = parseInt(activeNorm, 10) || 2025;
+      select.innerHTML = appData.exec.sessionList.map(y => {
+        const yNorm = normYear(y);
+        const yStart = parseInt(yNorm, 10) || 0;
+        let tag = '';
+        if (yNorm === activeNorm) tag = ' (Active)';
+        else if (yStart > activeStart) tag = ' (Upcoming)';
+        else if (yNorm === '2018-2019') tag = ' (Founding)';
+        return `<option value="${esc(y)}">${esc(y)}${tag}</option>`;
+      }).join('');
+      select.value = currentDashboardSession;
     }
 
     function renderExec() {
       ensureDashboardSessions();
-      const select = document.getElementById('execYear');
-      if (select && select.value) {
-        currentDashboardSession = select.value;
-      }
+      renderExecSessionDropdown();
       const session = getSessionObject(currentDashboardSession);
       const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
 
-      if (select) select.value = currentDashboardSession;
       setVal('execHeroTitle', session.heroTitle || 'MEET THE EXECUTIVES');
       setVal('execNotice', session.notice || '');
       setVal('principalName', session.principal || '');
@@ -1926,6 +1994,132 @@
         <button onclick="deleteExecMember('${m.id}')" class="btn-danger">Del</button>
       </div>
     </div>`).join('');
+    }
+
+    function openAddSessionModal() {
+      ensureDashboardSessions();
+      document.getElementById('modalTitle').textContent = 'Add Executive Session';
+      document.getElementById('modalBody').innerHTML = `<div class="space-y-4">
+    <div>
+      <label class="form-label">Session Year *</label>
+      <input id="new_session_year" class="form-input" placeholder="e.g. 2027-2028" />
+      <p class="text-xs text-gray-400 mt-1">Enter a year range like 2027-2028 or 2017-2018.</p>
+    </div>
+    <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+      <input id="new_session_active" type="checkbox" class="rounded border-gray-300" />
+      <span>Set as active (default) session on Executives page</span>
+    </label>
+    <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+      <input id="new_session_template" type="checkbox" checked class="rounded border-gray-300" />
+      <span>Include starter executive roles &amp; copy faculty leadership</span>
+    </label>
+  </div>`;
+      document.getElementById('modalSaveBtn').onclick = () => saveNewSession();
+      document.getElementById('modalOverlay').classList.remove('hidden');
+    }
+
+    async function saveNewSession() {
+      const raw = (document.getElementById('new_session_year')?.value || '').trim();
+      if (!raw) { showToast('Please enter a session year.', 'error'); return; }
+      const formatted = formatDisplayYear(raw);
+      const norm = normYear(formatted);
+      ensureDashboardSessions();
+
+      if (appData.exec.sessionList.some(y => normYear(y) === norm)) {
+        showToast(`Session ${formatted} already exists.`, 'error');
+        return;
+      }
+
+      const includeTemplate = document.getElementById('new_session_template')?.checked;
+      const makeActive = document.getElementById('new_session_active')?.checked;
+
+      const sessionObj = createDefaultDashboardSession(formatted);
+      if (!includeTemplate) {
+        sessionObj.members = [];
+      }
+
+      appData.exec.sessions[norm] = sessionObj;
+      appData.exec.sessionList = sortSessionListDesc([...appData.exec.sessionList, formatted]);
+      currentDashboardSession = formatted;
+
+      if (makeActive) {
+        appData.exec.year = sessionObj.year;
+        appData.exec.heroTitle = sessionObj.heroTitle;
+        appData.exec.notice = sessionObj.notice;
+        appData.exec.principal = sessionObj.principal;
+        appData.exec.principalRole = sessionObj.principalRole;
+        appData.exec.principalSub = sessionObj.principalSub;
+        appData.exec.moderator = sessionObj.moderator;
+        appData.exec.moderatorRole = sessionObj.moderatorRole;
+        appData.exec.moderatorSub = sessionObj.moderatorSub;
+        appData.exec.principalPhoto = sessionObj.principalPhoto || '';
+        appData.exec.moderatorPhoto = sessionObj.moderatorPhoto || '';
+        appData.exec.extraTeachers = sessionObj.extraTeachers || [];
+        appData.exec.members = sessionObj.members || [];
+      }
+
+      setD(KEYS.exec, appData.exec);
+      closeModal();
+      renderExec();
+      showToast(`Session ${formatted} added!`, 'success');
+
+      if (db) {
+        try {
+          await db.collection('content').doc('executives').set(appData.exec);
+          showToast(`Session ${formatted} synced to cloud!`, 'success');
+        } catch (err) {
+          showToast('Saved locally.', 'orange');
+        }
+      }
+    }
+
+    async function deleteCurrentSession() {
+      ensureDashboardSessions();
+      if (appData.exec.sessionList.length <= 1) {
+        showToast('At least one session must remain.', 'error');
+        return;
+      }
+      const targetYear = currentDashboardSession;
+      if (!confirm(`Remove session "${targetYear}" and its executive list?`)) return;
+
+      const targetNorm = normYear(targetYear);
+      appData.exec.sessionList = appData.exec.sessionList.filter(y => normYear(y) !== targetNorm);
+      Object.keys(appData.exec.sessions).forEach(k => {
+        if (normYear(k) === targetNorm) delete appData.exec.sessions[k];
+      });
+
+      const nextYear = appData.exec.sessionList[0];
+      currentDashboardSession = nextYear;
+
+      if (normYear(appData.exec.year) === targetNorm) {
+        const nextObj = getSessionObject(nextYear);
+        appData.exec.year = nextObj.year || nextYear;
+        appData.exec.heroTitle = nextObj.heroTitle || 'MEET THE EXECUTIVES';
+        appData.exec.notice = nextObj.notice || '';
+        appData.exec.principal = nextObj.principal || '';
+        appData.exec.principalRole = nextObj.principalRole || 'Principal & Patron';
+        appData.exec.principalSub = nextObj.principalSub || '';
+        appData.exec.moderator = nextObj.moderator || '';
+        appData.exec.moderatorRole = nextObj.moderatorRole || 'Club Moderator';
+        appData.exec.moderatorSub = nextObj.moderatorSub || '';
+        appData.exec.principalPhoto = nextObj.principalPhoto || '';
+        appData.exec.moderatorPhoto = nextObj.moderatorPhoto || '';
+        appData.exec.extraTeachers = nextObj.extraTeachers || [];
+        appData.exec.members = nextObj.members || [];
+      }
+
+      setD(KEYS.exec, appData.exec);
+      renderExec();
+      showToast(`Removed session ${targetYear}`, 'info');
+
+      if (db) {
+        try {
+          await db.collection('content').doc('executives').set(appData.exec);
+          showToast(`Removed session ${targetYear} from cloud.`, 'success');
+        } catch (err) {
+          showToast('Saved locally.', 'orange');
+        }
+      }
     }
 
     function onDashboardSessionChange(newYear) {
