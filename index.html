@@ -583,7 +583,7 @@
     position: absolute; top: calc(100% + 10px); right: 0;
     background: rgba(10,11,13,0.97);
     border: 1px solid rgba(255,255,255,0.1); border-radius: 14px;
-    padding: 6px; min-width: 140px;
+    padding: 6px; min-width: 168px;
     box-shadow: 0 12px 32px -4px rgba(0,0,0,0.5);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     z-index: 10;
@@ -593,6 +593,7 @@
     display: flex; align-items: center; gap: 10px;
     padding: 10px 14px; border-radius: 9px;
     color: rgba(255,255,255,0.65); font-size: 14px; font-weight: 500;
+    white-space: nowrap;
     text-decoration: none; transition: background 0.15s, color 0.15s;
   }
   #n-menu-dropdown a.n-active,
@@ -806,7 +807,7 @@
     </a>
   </div>
 
-  <!-- ── Hamburger (mobile only: About + Blog) ── -->
+  <!-- ── Hamburger (mobile only: About + Blog + Publications) ── -->
   <div class="n-menu-wrap" id="n-menu-wrap">
     <button class="n-menu-btn" id="n-menu-btn" aria-label="More pages">
       <svg fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24">
@@ -829,6 +830,13 @@
           <path d="M8 12h5a2 2 0 1 1 0 4H8v-4z"/>
         </svg>
         Blog
+      </a>
+      <a href="publication.html" data-page="publication">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+        </svg>
+        Publications
       </a>
       <!-- Theme toggle row (mobile only) -->
       <button id="n-theme-row" style="width:100%;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:9px;background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.65);font-size:14px;font-weight:500;font-family:inherit;transition:background 0.15s,color 0.15s;" onmouseover="this.style.background='rgba(255,255,255,0.08)';this.style.color='#fff'" onmouseout="this.style.background='none';this.style.color='rgba(255,255,255,0.65)'">
@@ -1215,8 +1223,25 @@
           <span class="relative z-10">LEARN MORE</span>
         </a>
       </div>
-      <img src="logo.png" alt="RCSC Hero"
+      <img id="rcsc-hero-logo" src="logo.png" alt="RCSC Hero"
         data-aos="zoom-in" data-aos-duration="800" data-aos-delay="150" class="relative z-10 order-1 aspect-square max-h-[50vh] max-w-[85vw] object-contain sm:max-w-[50vw] md:order-2 md:max-w-[40vw] md:max-h-[440px] lg:mt-0 xl:ml-0 2xl:max-h-[480px]" />
+      <script>
+        (function () {
+          function syncHeroLogo(theme) {
+            var img = document.getElementById('rcsc-hero-logo');
+            if (!img) return;
+            var target = theme === 'dark' ? 'logo-dark.png' : 'logo.png';
+            if (img.getAttribute('src') !== target) img.setAttribute('src', target);
+          }
+          syncHeroLogo(document.documentElement.dataset.theme);
+          window.addEventListener('rcsc-theme-change', function (e) {
+            syncHeroLogo((e && e.detail && e.detail.theme) || document.documentElement.dataset.theme);
+          });
+          new MutationObserver(function () {
+            syncHeroLogo(document.documentElement.dataset.theme);
+          }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        })();
+      </script>
       <img src="rcsc-watermark-text.svg"
         class="absolute bottom-0 right-0 -z-10 max-h-[75%] max-w-[50vw] object-contain select-none pointer-events-none opacity-80"
         alt="Rajshahi College Science Club" />
