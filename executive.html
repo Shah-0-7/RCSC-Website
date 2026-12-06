@@ -350,6 +350,7 @@
     top: 16px;
     left: 50%;
     transform: translateX(-50%);
+    width: max-content;
     z-index: 9999;
     display: flex;
     align-items: center;
@@ -414,6 +415,7 @@
 
   /* ── Desktop dropdown ─────────────────────────────────────────────────── */
   #rcsc-nav .n-drop-wrap { position: relative; }
+  #rcsc-nav .n-drop-wrap > button.n-link { padding-right: 9px; gap: 3px; }
   #rcsc-nav .n-dropdown {
     display: none; position: absolute; top: calc(100% + 10px); left: 50%;
     transform: translateX(-50%); background: rgba(10,11,13,0.97);
@@ -431,7 +433,7 @@
   }
   #rcsc-nav .n-dropdown a:hover { background: rgba(255,255,255,0.08); color: #fff; }
   #rcsc-nav .n-chevron {
-    width: 10px; height: 10px; opacity: 0.6;
+    width: 8px; height: 8px; opacity: 0.65;
     transition: transform 0.2s; flex-shrink: 0;
   }
   #rcsc-nav .n-drop-wrap:hover .n-chevron { transform: rotate(180deg); }
@@ -528,6 +530,7 @@
   }
   @media (max-width: 1023px) and (min-width: 768px) {
     #rcsc-nav .n-link { padding: 7px 10px; font-size: 12.5px; }
+    #rcsc-nav .n-drop-wrap > button.n-link { padding-right: 6px; }
   }
 
   /* ══ Mobile ══════════════════════════════════════════════════════════════ */
@@ -535,6 +538,7 @@
 
     /* Full-width, thicker pill with concentric end-caps */
     #rcsc-nav {
+      width: auto;
       left: 8px;
       right: 8px;
       box-sizing: border-box;
