@@ -1100,7 +1100,7 @@
   (function(){
     const AVATAR_SVG = `<svg class="w-14 h-14 text-gray-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>`;
 
-    const SESSIONS = [
+    const DEFAULT_SESSIONS = [
       { year: '2026–2027', status: 'Upcoming', badge: 'bg-amber-50 text-amber-600' },
       { year: '2025–2026', status: 'Active',   badge: 'bg-blue-100 text-blue-600' },
       { year: '2024–2025', status: 'Past',     badge: 'bg-gray-100 text-gray-500' },
@@ -1115,6 +1115,44 @@
     function normYear(y) {
       if (!y) return '2025-2026';
       return String(y).trim().replace(/[\u2013\u2014\u2212]/g, '-').replace(/\s+/g, '');
+    }
+
+    function getSessionsList(data) {
+      const activeNorm = normYear((data && data.year) || '2025–2026');
+      const activeStart = parseInt(activeNorm, 10) || 2025;
+      let years = [];
+
+      if (data && Array.isArray(data.sessionList) && data.sessionList.length > 0) {
+        years = [...data.sessionList];
+      } else {
+        years = DEFAULT_SESSIONS.map(s => s.year);
+        if (data && data.sessions) {
+          const seen = new Set(years.map(normYear));
+          Object.keys(data.sessions).forEach(k => {
+            const disp = (data.sessions[k] && data.sessions[k].year) || k.replace(/-/g, '–');
+            if (!seen.has(normYear(disp))) {
+              years.push(disp);
+              seen.add(normYear(disp));
+            }
+          });
+        }
+      }
+
+      years.sort((a, b) => {
+        const ya = parseInt(normYear(a), 10) || 0;
+        const yb = parseInt(normYear(b), 10) || 0;
+        if (yb !== ya) return yb - ya;
+        return String(b).localeCompare(String(a));
+      });
+
+      return years.map(y => {
+        const yNorm = normYear(y);
+        const yStart = parseInt(yNorm, 10) || 0;
+        if (yNorm === activeNorm) return { year: y, status: 'Active', badge: 'bg-blue-100 text-blue-600' };
+        if (yStart > activeStart) return { year: y, status: 'Upcoming', badge: 'bg-amber-50 text-amber-600' };
+        if (yNorm === '2018-2019') return { year: y, status: 'Founding', badge: 'bg-purple-100 text-purple-700' };
+        return { year: y, status: 'Past', badge: 'bg-gray-100 text-gray-500' };
+      });
     }
 
     const DEFAULT_MEMBERS = [
@@ -1323,35 +1361,37 @@
       };
     }
 
-        function renderSessionList() {
+    function renderSessionList(sessions) {
       const container = document.getElementById('sessionListDesktop');
       if (!container) return;
+      const list = sessions || getSessionsList(execStore);
       const currentNorm = normYear(selectedSession);
-      container.innerHTML = SESSIONS.map(s => {
+      container.innerHTML = list.map(s => {
         const isActive = normYear(s.year) === currentNorm;
         return `
-          <button type="button" onclick="selectSessionYear('${s.year}')"
+          <button type="button" onclick="selectSessionYear('${escHtml(s.year)}')"
             class="session-pill flex-shrink-0 whitespace-nowrap ${isActive ? 'active' : ''}">
-            ${s.year}
+            ${escHtml(s.year)}
           </button>
         `;
       }).join('');
     }
 
-    function renderDropdownMenu() {
-      renderSessionList();
+    function renderDropdownMenu(sessions) {
+      const list = sessions || getSessionsList(execStore);
+      renderSessionList(list);
       const menu = document.getElementById('sessionDropdownMenu');
       if (!menu) return;
       const currentNorm = normYear(selectedSession);
-      menu.innerHTML = SESSIONS.map(s => {
+      menu.innerHTML = list.map(s => {
         const isCurrent = normYear(s.year) === currentNorm;
         return `
-          <button type="button" onclick="selectSessionYear('${s.year}')" 
+          <button type="button" onclick="selectSessionYear('${escHtml(s.year)}')" 
             class="session-opt-btn w-full px-4 py-2.5 text-left text-sm font-semibold flex items-center justify-between hover:bg-blue-50 hover:text-blue-600 transition ${isCurrent ? 'bg-blue-50/70 text-blue-600' : 'text-gray-700'}" 
-            data-year="${s.year}">
+            data-year="${escHtml(s.year)}">
             <span class="flex items-center gap-2">
               <span class="session-dot w-2 h-2 rounded-full ${isCurrent ? 'bg-blue-500' : 'bg-gray-300'}"></span>
-              <span>${s.year}</span>
+              <span>${escHtml(s.year)}</span>
             </span>
             <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${s.badge}">${s.status}</span>
           </button>
@@ -1360,8 +1400,8 @@
 
       const mobSelect = document.getElementById('sessionMobileSelect');
       if (mobSelect) {
-        mobSelect.innerHTML = SESSIONS.map(s => `
-          <option value="${s.year}" ${normYear(s.year) === currentNorm ? 'selected' : ''}>${s.year} (${s.status})</option>
+        mobSelect.innerHTML = list.map(s => `
+          <option value="${escHtml(s.year)}" ${normYear(s.year) === currentNorm ? 'selected' : ''}>${escHtml(s.year)} (${s.status})</option>
         `).join('');
       }
     }
@@ -1369,6 +1409,13 @@
     function renderExec(data) {
       if (!data) data = DEFAULT_EXEC;
       execStore = data;
+
+      const activeSessions = getSessionsList(data);
+      const hasSelected = activeSessions.some(s => normYear(s.year) === normYear(selectedSession));
+      if (!hasSelected && activeSessions.length > 0) {
+        const activeMatch = activeSessions.find(s => normYear(s.year) === normYear(data.year));
+        selectedSession = activeMatch ? activeMatch.year : activeSessions[0].year;
+      }
 
       const currentNorm = normYear(selectedSession);
       let sessionData = null;
@@ -1397,7 +1444,7 @@
       const badge = document.getElementById('sessionYearBadge');
       if (badge) badge.textContent = displayYear;
 
-      renderDropdownMenu();
+      renderDropdownMenu(activeSessions);
 
       // Update page hero title & notice
       if (sessionData.heroTitle) {
