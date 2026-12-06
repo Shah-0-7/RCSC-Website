@@ -153,8 +153,8 @@
     }
 
     @media(max-width: 640px) {
-      .faculty-avatar { width: 160px; height: 160px; }
-      .exec-member-avatar { width: 130px; height: 130px; }
+      .faculty-avatar { width: clamp(134px, 38vw, 156px); height: clamp(134px, 38vw, 156px); }
+      .exec-member-avatar { width: clamp(108px, 30vw, 126px); height: clamp(108px, 30vw, 126px); }
     }
 
     .session-pill {
@@ -181,6 +181,152 @@
       color: #2563EB;
       padding-left: 1.25rem;
     }
+    html[data-theme="dark"] .session-pill.active {
+      background: rgba(59, 130, 246, 0.16);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      box-shadow: none;
+    }
+    html[data-theme="dark"] .session-pill:not(.active) {
+      color: #d1d5db;
+    }
+    html[data-theme="dark"] .session-pill:not(.active):hover {
+      color: #60a5fa;
+    }
+
+    /* Mobile Session Dropdown (minimal pill trigger + expanding box, theme-matched) */
+    #sessionDropdownBtn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 0.75rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      background: #EFF6FF;
+      border: 1px solid rgba(191, 219, 254, 0.75);
+      color: #2563EB;
+      box-shadow: 0 1px 3px rgba(37, 99, 235, 0.08);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #sessionDropdownBtn:hover,
+    #sessionDropdownBtn[aria-expanded="true"] {
+      background: #DBEAFE;
+      border-color: rgba(147, 197, 253, 0.95);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14);
+    }
+    html[data-theme="dark"] #sessionDropdownBtn {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.35);
+      color: #60a5fa;
+      box-shadow: none;
+    }
+    html[data-theme="dark"] #sessionDropdownBtn:hover,
+    html[data-theme="dark"] #sessionDropdownBtn[aria-expanded="true"] {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: rgba(96, 165, 250, 0.55);
+      color: #93c5fd;
+    }
+
+    #sessionDropdownMenu {
+      position: absolute;
+      left: 0;
+      top: calc(100% + 0.45rem);
+      width: min(100%, 15.75rem);
+      z-index: 60;
+      max-height: 18rem;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      padding: 0.375rem;
+      border-radius: 0.95rem;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.14);
+      transform-origin: top left;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-6px) scale(0.96);
+      transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.2s;
+    }
+    #sessionDropdownMenu.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+      transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0s;
+    }
+    html[data-theme="dark"] #sessionDropdownMenu {
+      background: #141417;
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65);
+    }
+
+    .session-opt-btn {
+      width: 100%;
+      padding: 0.625rem 0.75rem;
+      border-radius: 0.625rem;
+      text-align: left;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #374151;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .session-opt-btn:hover {
+      background: #eff6ff;
+      color: #2563eb;
+    }
+    .session-opt-btn.is-current {
+      background: #eff6ff;
+      color: #2563eb;
+    }
+    html[data-theme="dark"] .session-opt-btn {
+      color: #d1d5db;
+    }
+    html[data-theme="dark"] .session-opt-btn:hover {
+      background: rgba(59, 130, 246, 0.14);
+      color: #60a5fa;
+    }
+    html[data-theme="dark"] .session-opt-btn.is-current {
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+    }
+
+    .session-dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 9999px;
+      background: #d1d5db;
+      flex-shrink: 0;
+    }
+    .session-opt-btn.is-current .session-dot { background: #3b82f6; }
+    html[data-theme="dark"] .session-dot { background: #4b5563; }
+    html[data-theme="dark"] .session-opt-btn.is-current .session-dot { background: #60a5fa; }
+
+    .session-badge {
+      font-size: 0.65rem;
+      line-height: 1;
+      padding: 0.28rem 0.55rem;
+      border-radius: 9999px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .session-badge-active { background: #dbeafe; color: #2563eb; }
+    .session-badge-upcoming { background: #fef3c7; color: #d97706; }
+    .session-badge-founding { background: #f3e8ff; color: #7e22ce; }
+    .session-badge-past { background: #f3f4f6; color: #6b7280; }
+    html[data-theme="dark"] .session-badge-active { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+    html[data-theme="dark"] .session-badge-upcoming { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    html[data-theme="dark"] .session-badge-founding { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
+    html[data-theme="dark"] .session-badge-past { background: rgba(255, 255, 255, 0.08); color: #9ca3af; }
+
     #execDynamicGrid {
       transition: opacity 0.22s ease, transform 0.22s ease;
     }
@@ -921,7 +1067,7 @@
   <!-- ═══════════════════ 1. FACULTY LEADERSHIP ═══════════════════ -->
   <section class="bg-white pt-24 pb-14 border-b border-gray-100">
     <div class="container mx-auto px-4">
-      <div class="flex flex-wrap justify-center items-start gap-12 sm:gap-20 md:gap-28">
+      <div class="grid grid-cols-2 items-start gap-x-4 gap-y-8 sm:flex sm:flex-wrap sm:justify-center sm:items-start sm:gap-20 md:gap-28">
         <!-- Principal -->
         <div class="flex flex-col items-center text-center">
           <div class="faculty-avatar" id="principalAvatarWrap">
@@ -929,9 +1075,9 @@
               <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
             </svg>
           </div>
-          <div class="font-Bebas text-2xl md:text-3xl tracking-wider text-gray-900 uppercase" id="principalNameDisplay">Prof. Dr. Md. Abdul Khalek</div>
-          <div class="text-blue-500 font-semibold text-sm mt-0.5" id="principalRoleDisplay">Principal & Patron</div>
-          <div class="text-gray-400 text-xs mt-1" id="principalSubDisplay">Rajshahi College · Honorary Head of RCSC</div>
+          <div class="font-Bebas text-xl sm:text-2xl md:text-3xl tracking-wider text-gray-900 uppercase leading-tight" id="principalNameDisplay">Prof. Dr. Md. Abdul Khalek</div>
+          <div class="text-blue-500 font-semibold text-xs sm:text-sm mt-0.5" id="principalRoleDisplay">Principal & Patron</div>
+          <div class="text-gray-400 text-[11px] sm:text-xs mt-1 leading-snug" id="principalSubDisplay">Rajshahi College · Honorary Head of RCSC</div>
         </div>
 
         <!-- Moderator -->
@@ -941,9 +1087,9 @@
               <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
             </svg>
           </div>
-          <div class="font-Bebas text-2xl md:text-3xl tracking-wider text-gray-900 uppercase" id="moderatorNameDisplay">Dr. Shariful Islam</div>
-          <div class="text-blue-500 font-semibold text-sm mt-0.5" id="moderatorRoleDisplay">Club Moderator</div>
-          <div class="text-gray-400 text-xs mt-1" id="moderatorSubDisplay">Faculty Advisor · Department of Science</div>
+          <div class="font-Bebas text-xl sm:text-2xl md:text-3xl tracking-wider text-gray-900 uppercase leading-tight" id="moderatorNameDisplay">Dr. Shariful Islam</div>
+          <div class="text-blue-500 font-semibold text-xs sm:text-sm mt-0.5" id="moderatorRoleDisplay">Club Moderator</div>
+          <div class="text-gray-400 text-[11px] sm:text-xs mt-1 leading-snug" id="moderatorSubDisplay">Faculty Advisor · Department of Science</div>
         </div>
 
         <!-- Extra Teachers (dynamically injected) -->
@@ -961,10 +1107,24 @@
         <aside class="w-full lg:w-56 flex-shrink-0">
           <div class="lg:sticky lg:top-24">
             <h1 class="font-Bebas text-5xl md:text-6xl tracking-wide text-gray-900 leading-none">MEET THE</h1>
-            <h1 class="font-Bebas text-5xl md:text-6xl tracking-wide text-blue-500 leading-none mt-1 mb-8">EXECUTIVES</h1>
+            <h1 class="font-Bebas text-5xl md:text-6xl tracking-wide text-blue-500 leading-none mt-1 mb-5 lg:mb-8">EXECUTIVES</h1>
 
-            <!-- Vertical Session Pills (Desktop) / Horizontal Scroll (Mobile) -->
-            <div id="sessionListDesktop" class="flex flex-row lg:flex-col gap-2 overflow-x-auto lg:overflow-visible pb-3 lg:pb-0">
+            <!-- Theme-matched Session Dropdown (Mobile / Tablet) -->
+            <div id="sessionDropdown" class="relative lg:hidden">
+              <button type="button" id="sessionDropdownBtn" onclick="toggleSessionDropdown(event)"
+                aria-haspopup="listbox" aria-expanded="false" aria-label="Select executive committee session">
+                <span id="sessionYearBadge">2025–2026</span>
+                <svg id="sessionDropdownIcon" class="w-4 h-4 flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div id="sessionDropdownMenu" role="listbox">
+                <!-- Populated dynamically by renderDropdownMenu() -->
+              </div>
+            </div>
+
+            <!-- Vertical Session Pills (Desktop) -->
+            <div id="sessionListDesktop" class="hidden lg:flex lg:flex-col gap-2">
               <!-- Populated dynamically by renderSessionList() -->
             </div>
           </div>
@@ -1156,10 +1316,10 @@
       return years.map(y => {
         const yNorm = normYear(y);
         const yStart = parseInt(yNorm, 10) || 0;
-        if (yNorm === activeNorm) return { year: y, status: 'Active', badge: 'bg-blue-100 text-blue-600' };
-        if (yStart > activeStart) return { year: y, status: 'Upcoming', badge: 'bg-amber-50 text-amber-600' };
-        if (yNorm === '2018-2019') return { year: y, status: 'Founding', badge: 'bg-purple-100 text-purple-700' };
-        return { year: y, status: 'Past', badge: 'bg-gray-100 text-gray-500' };
+        if (yNorm === activeNorm) return { year: y, status: 'Active', badge: 'session-badge session-badge-active' };
+        if (yStart > activeStart) return { year: y, status: 'Upcoming', badge: 'session-badge session-badge-upcoming' };
+        if (yNorm === '2018-2019') return { year: y, status: 'Founding', badge: 'session-badge session-badge-founding' };
+        return { year: y, status: 'Past', badge: 'session-badge session-badge-past' };
       });
     }
 
@@ -1393,25 +1553,19 @@
       const currentNorm = normYear(selectedSession);
       menu.innerHTML = list.map(s => {
         const isCurrent = normYear(s.year) === currentNorm;
+        const showStatusBadge = s.status === 'Active' || s.status === 'Upcoming';
         return `
-          <button type="button" onclick="selectSessionYear('${escHtml(s.year)}')" 
-            class="session-opt-btn w-full px-4 py-2.5 text-left text-sm font-semibold flex items-center justify-between hover:bg-blue-50 hover:text-blue-600 transition ${isCurrent ? 'bg-blue-50/70 text-blue-600' : 'text-gray-700'}" 
-            data-year="${escHtml(s.year)}">
-            <span class="flex items-center gap-2">
-              <span class="session-dot w-2 h-2 rounded-full ${isCurrent ? 'bg-blue-500' : 'bg-gray-300'}"></span>
+          <button type="button" onclick="selectSessionYear('${escHtml(s.year)}')"
+            class="session-opt-btn ${isCurrent ? 'is-current' : ''}"
+            data-year="${escHtml(s.year)}" role="option" aria-selected="${isCurrent}">
+            <span class="flex items-center gap-2.5">
+              <span class="session-dot"></span>
               <span>${escHtml(s.year)}</span>
             </span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${s.badge}">${s.status}</span>
+            ${showStatusBadge ? `<span class="${s.badge}">${s.status}</span>` : ''}
           </button>
         `;
       }).join('');
-
-      const mobSelect = document.getElementById('sessionMobileSelect');
-      if (mobSelect) {
-        mobSelect.innerHTML = list.map(s => `
-          <option value="${escHtml(s.year)}" ${normYear(s.year) === currentNorm ? 'selected' : ''}>${escHtml(s.year)} (${s.status})</option>
-        `).join('');
-      }
     }
 
     function renderExec(data) {
@@ -1445,7 +1599,7 @@
         }
       }
 
-      // Update session title and badge
+      // Update session title and mobile dropdown trigger label
       const displayYear = sessionData.year || selectedSession;
       const title = document.getElementById('execSessionTitle');
       if (title) title.innerHTML = `Session <span class="text-blue-500">${displayYear}</span>`;
@@ -1519,9 +1673,9 @@
                   ? `<img src="${t.photo}" alt="${t.name || ''}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML=AVATAR_SVG" />`
                   : AVATAR_SVG}
               </div>
-              <div class="font-Bebas text-2xl md:text-3xl tracking-wider text-gray-900 uppercase">${t.name || ''}</div>
-              <div class="text-blue-500 font-semibold text-sm mt-0.5">${t.role || ''}</div>
-              <div class="text-gray-400 text-xs mt-1">${t.dept || ''}</div>
+              <div class="font-Bebas text-xl sm:text-2xl md:text-3xl tracking-wider text-gray-900 uppercase leading-tight">${t.name || ''}</div>
+              <div class="text-blue-500 font-semibold text-xs sm:text-sm mt-0.5">${t.role || ''}</div>
+              <div class="text-gray-400 text-[11px] sm:text-xs mt-1 leading-snug">${t.dept || ''}</div>
             </div>`).join('');
         }
       }
@@ -1556,21 +1710,30 @@
         </div>`).join('');
     }
 
+    function closeSessionDropdown() {
+      const menu = document.getElementById('sessionDropdownMenu');
+      const btn = document.getElementById('sessionDropdownBtn');
+      const icon = document.getElementById('sessionDropdownIcon');
+      if (menu) menu.classList.remove('is-open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      if (icon) icon.classList.remove('rotate-180');
+    }
+
     window.toggleSessionDropdown = function(e) {
       if (e) e.stopPropagation();
       const menu = document.getElementById('sessionDropdownMenu');
+      const btn = document.getElementById('sessionDropdownBtn');
       const icon = document.getElementById('sessionDropdownIcon');
-      if (menu) menu.classList.toggle('hidden');
-      if (icon) icon.classList.toggle('rotate-180');
+      if (!menu) return;
+      const isOpen = menu.classList.toggle('is-open');
+      if (btn) btn.setAttribute('aria-expanded', String(isOpen));
+      if (icon) icon.classList.toggle('rotate-180', isOpen);
     };
 
     window.selectSessionYear = function(year) {
+      closeSessionDropdown();
       if (selectedSession === year) return;
       selectedSession = year;
-      const menu = document.getElementById('sessionDropdownMenu');
-      const icon = document.getElementById('sessionDropdownIcon');
-      if (menu) menu.classList.add('hidden');
-      if (icon) icon.classList.remove('rotate-180');
       
       const grid = document.getElementById('execDynamicGrid');
       if (grid) {
@@ -1589,10 +1752,7 @@
     document.addEventListener('click', function(e) {
       const container = document.getElementById('sessionDropdown');
       if (container && !container.contains(e.target)) {
-        const menu = document.getElementById('sessionDropdownMenu');
-        const icon = document.getElementById('sessionDropdownIcon');
-        if (menu) menu.classList.add('hidden');
-        if (icon) icon.classList.remove('rotate-180');
+        closeSessionDropdown();
       }
     });
 
