@@ -1360,6 +1360,8 @@
 
     let execStore = DEFAULT_EXEC;
     let selectedSession = '2025–2026';
+    let userPickedSession = false;
+    let latestUpdatedAt = 0;
     let renderedMembers = [];
     let renderedSessionYear = '2025-2026';
 
@@ -1738,6 +1740,7 @@
     window.selectSessionYear = function(year) {
       closeSessionDropdown();
       if (selectedSession === year) return;
+      userPickedSession = true;
       selectedSession = year;
       
       const grid = document.getElementById('execDynamicGrid');
@@ -1761,6 +1764,24 @@
       }
     });
 
+    function applyExecData(data, { fromCache = false } = {}) {
+      if (!data) return;
+      const incomingTs = Number(data.updatedAt || 0);
+      if (latestUpdatedAt && incomingTs < latestUpdatedAt) {
+        return;
+      }
+      if (incomingTs > latestUpdatedAt) {
+        latestUpdatedAt = incomingTs;
+      }
+      if (!fromCache) {
+        try { localStorage.setItem('rcsc_exec', JSON.stringify(data)); } catch (e) {}
+      }
+      if (data.year && !userPickedSession) {
+        selectedSession = data.year;
+      }
+      renderExec(data);
+    }
+
     // 0. Initial immediate render
     renderExec(DEFAULT_EXEC);
 
@@ -1769,22 +1790,36 @@
       const raw = localStorage.getItem('rcsc_exec');
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed.year) selectedSession = parsed.year;
-        renderExec(parsed);
+        applyExecData(parsed, { fromCache: true });
       }
     } catch(e) {}
 
-    // 2. Live fetch from Firestore
-    if (typeof db !== 'undefined' && db) {
-      db.collection('content').doc('executives').get().then(doc => {
-        if (doc.exists) {
-          const data = doc.data();
-          localStorage.setItem('rcsc_exec', JSON.stringify(data));
-          if (data.year) selectedSession = data.year;
-          renderExec(data);
-        }
-      }).catch(err => console.warn('Firestore exec error:', err));
+    // 2. Live fetch (bypassing stale client cache) + real-time listener from Firestore
+    function syncExecFromServer() {
+      if (typeof db === 'undefined' || !db) return;
+      const docRef = db.collection('content').doc('executives');
+      docRef.get({ source: 'server' })
+        .catch(() => docRef.get())
+        .then(doc => {
+          if (doc && doc.exists) {
+            applyExecData(doc.data());
+          }
+        })
+        .catch(err => console.warn('Firestore exec error:', err));
     }
+
+    if (typeof db !== 'undefined' && db) {
+      syncExecFromServer();
+      db.collection('content').doc('executives').onSnapshot(doc => {
+        if (doc && doc.exists) {
+          applyExecData(doc.data());
+        }
+      }, err => console.warn('Firestore exec snapshot error:', err));
+    }
+
+    window.addEventListener('pageshow', function(e) {
+      if (e.persisted) syncExecFromServer();
+    });
   })();
   </script>
 
