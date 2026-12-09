@@ -1896,11 +1896,44 @@
       };
     }
 
+    function scoreDashboardSession(entry, topData, normKey) {
+      if (!entry || typeof entry !== 'object') return -1;
+      let score = 0;
+      const matchesTop = normYear(topData && topData.year) === normKey;
+      if (matchesTop && topData.principal && entry.principal === topData.principal) score += 1000;
+      if (matchesTop && topData.moderator && entry.moderator === topData.moderator) score += 500;
+      if (entry.principalPhoto) score += 40;
+      if (entry.moderatorPhoto) score += 40;
+      const members = Array.isArray(entry.members) ? entry.members : [];
+      members.forEach(m => {
+        if (!m) return;
+        if (m.name && m.name.trim() && m.name.trim().toLowerCase() !== 'member name') score += 20;
+        if (m.photo) score += 25;
+        if (m.roll || m.phone || m.email) score += 5;
+      });
+      score += members.length;
+      return score;
+    }
+
     function ensureDashboardSessions() {
       if (!appData.exec) appData.exec = JSON.parse(JSON.stringify(SEED_EXEC));
       if (!appData.exec.sessions) {
         appData.exec.sessions = {};
       }
+      // Deduplicate session keys that differ only by hyphen vs en-dash (e.g. "2025-2026" vs "2025–2026")
+      const deduped = {};
+      const bestScores = {};
+      Object.keys(appData.exec.sessions).forEach(k => {
+        const normKey = normYear(k);
+        const candidate = appData.exec.sessions[k];
+        const s = scoreDashboardSession(candidate, appData.exec, normKey);
+        if (!deduped[normKey] || s > bestScores[normKey]) {
+          deduped[normKey] = candidate;
+          bestScores[normKey] = s;
+        }
+      });
+      appData.exec.sessions = deduped;
+
       if (!Array.isArray(appData.exec.sessionList) || appData.exec.sessionList.length === 0) {
         const list = [...DEFAULT_SESSION_YEARS];
         const existingNorms = new Set(list.map(normYear));

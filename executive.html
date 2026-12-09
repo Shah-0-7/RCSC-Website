@@ -1586,14 +1586,38 @@
         selectedSession = activeMatch ? activeMatch.year : activeSessions[0].year;
       }
 
+      function scoreSessionEntry(entry, topData, matchesTopYear) {
+        if (!entry || typeof entry !== 'object') return -1;
+        let score = 0;
+        if (matchesTopYear && topData.principal && entry.principal === topData.principal) score += 1000;
+        if (matchesTopYear && topData.moderator && entry.moderator === topData.moderator) score += 500;
+        if (entry.principalPhoto) score += 40;
+        if (entry.moderatorPhoto) score += 40;
+        const members = Array.isArray(entry.members) ? entry.members : [];
+        members.forEach(m => {
+          if (!m) return;
+          if (m.name && m.name.trim() && m.name.trim().toLowerCase() !== 'member name') score += 20;
+          if (m.photo) score += 25;
+          if (m.roll || m.phone || m.email) score += 5;
+        });
+        score += members.length;
+        return score;
+      }
+
       const currentNorm = normYear(selectedSession);
+      const matchesTopYear = normYear(data.year) === currentNorm;
       let sessionData = null;
+      let bestScore = -1;
 
       if (data.sessions) {
         for (const k in data.sessions) {
           if (normYear(k) === currentNorm) {
-            sessionData = data.sessions[k];
-            break;
+            const candidate = data.sessions[k];
+            const s = scoreSessionEntry(candidate, data, matchesTopYear);
+            if (!sessionData || s > bestScore) {
+              sessionData = candidate;
+              bestScore = s;
+            }
           }
         }
       }
