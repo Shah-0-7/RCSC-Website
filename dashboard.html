@@ -1394,12 +1394,18 @@
           setD(KEYS.gallery, appData.gallery);
         }
 
-        // 3. Exec
-        const execDoc = await db.collection('content').doc('executives').get();
+        // 3. Exec (bypass client cache; preserve newer local edits if any)
+        const execRef = db.collection('content').doc('executives');
+        const execDoc = await execRef.get({ source: 'server' }).catch(() => execRef.get());
         if (execDoc.exists) {
-          appData.exec = execDoc.data();
+          const remoteExec = execDoc.data();
+          const localTs = Number((appData.exec && appData.exec.updatedAt) || 0);
+          const remoteTs = Number((remoteExec && remoteExec.updatedAt) || 0);
+          if (!localTs || remoteTs >= localTs) {
+            appData.exec = remoteExec;
+          }
         } else {
-          await db.collection('content').doc('executives').set(SEED_EXEC);
+          await execRef.set(SEED_EXEC);
           appData.exec = JSON.parse(JSON.stringify(SEED_EXEC));
         }
         if (!appData.exec.sessions) {
@@ -2058,6 +2064,7 @@
         appData.exec.members = sessionObj.members || [];
       }
 
+      appData.exec.updatedAt = Date.now();
       setD(KEYS.exec, appData.exec);
       closeModal();
       renderExec();
@@ -2108,6 +2115,7 @@
         appData.exec.members = nextObj.members || [];
       }
 
+      appData.exec.updatedAt = Date.now();
       setD(KEYS.exec, appData.exec);
       renderExec();
       showToast(`Removed session ${targetYear}`, 'info');
@@ -2179,6 +2187,7 @@
         appData.exec.members = session.members || [];
       }
 
+      appData.exec.updatedAt = Date.now();
       setD(KEYS.exec, appData.exec);
       showToast(`Saving Session ${currentDashboardSession} leadership...`, 'success');
       if (db) {
@@ -2375,6 +2384,7 @@
       if (normYear(currentDashboardSession) === normYear(appData.exec.year || '2025–2026')) {
         appData.exec.members = session.members;
       }
+      appData.exec.updatedAt = Date.now();
       setD(KEYS.exec, appData.exec);
       closeModal();
       renderExec();
@@ -2397,6 +2407,7 @@
       if (normYear(currentDashboardSession) === normYear(appData.exec.year || '2025–2026')) {
         appData.exec.members = session.members;
       }
+      appData.exec.updatedAt = Date.now();
       setD(KEYS.exec, appData.exec);
       renderExec();
       if (db) {
