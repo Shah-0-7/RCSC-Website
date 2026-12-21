@@ -426,13 +426,18 @@ html[data-theme="dark"]:not([data-page="dashboard"]) #hero-learn-more-btn {
 
 /* ── PhET Simulation Modal (Near-Borderless Floating Window) ────────────── */
 .phet-sim-backdrop {
-  background: rgba(244, 239, 230, 0.78);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(244, 239, 230, 0.9);
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity 0.22s ease !important;
+}
+
+.phet-sim-backdrop.is-open {
+  opacity: 1;
 }
 
 html[data-theme="dark"] .phet-sim-backdrop {
-  background: rgba(6, 8, 12, 0.82);
+  background: rgba(6, 8, 12, 0.9);
 }
 
 .phet-sim-panel {
@@ -441,6 +446,16 @@ html[data-theme="dark"] .phet-sim-backdrop {
   box-shadow:
     -18px 28px 60px rgba(0, 0, 0, 0.36),
     -4px 8px 18px rgba(0, 0, 0, 0.22);
+  transform: scale(0.14) translateZ(0);
+  opacity: 0;
+  will-change: transform, opacity;
+  contain: layout style paint;
+  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.2s ease !important;
+}
+
+.phet-sim-backdrop.is-open .phet-sim-panel {
+  transform: scale(1) translateZ(0);
+  opacity: 1;
 }
 
 html[data-theme="dark"] .phet-sim-panel {
