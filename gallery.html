@@ -980,7 +980,7 @@
   <!-- FILTER TABS -->
   <div class="container mx-auto px-4 pt-10 pb-6">
     <div class="flex flex-wrap gap-3 justify-center" id="gallery-tabs">
-      <button class="tab-pill active" onclick="filterGallery(this,'all')">All Moments</button>
+      <button class="tab-pill active" data-no-spin onclick="filterGallery(this,'all')">All Moments</button>
     </div>
   </div>
 
@@ -1442,6 +1442,7 @@
 
 
   <script src="pixel-blast.js"></script>
+  <script src="btn-spin.js" defer></script>
   <script>window.addEventListener('DOMContentLoaded',function(){PixelBlast.mountFixed({ color: 'auto', cellSize: 6, coverage: 1.0, density: 0.52, speed: 0.7, interactive: true });});</script>
 </body>
 
