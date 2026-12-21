@@ -2113,8 +2113,7 @@
         </div>
         <div class="flex items-center gap-2.5 flex-shrink-0">
           <button id="phet-shuffle-btn" type="button" data-no-spin onclick="shufflePhetSim()" class="phet-sim-action hidden text-xs font-medium tracking-wide" title="Load another simulation">Shuffle ↻</button>
-          <button type="button" data-no-spin onclick="fullscreenPhetSim()" class="phet-sim-action text-xs font-medium tracking-wide" title="Fullscreen">Fullscreen</button>
-          <a id="phet-modal-ext" href="#" target="_blank" rel="noopener noreferrer" data-no-spin class="phet-sim-action text-xs font-medium tracking-wide" title="Open in new tab">Open ↗</a>
+          <button id="phet-fullscreen-btn" type="button" data-no-spin onclick="fullscreenPhetSim()" class="phet-sim-action text-xs font-medium tracking-wide" title="Fullscreen">Fullscreen</button>
           <button type="button" data-no-spin onclick="closePhetSim()" aria-label="Close simulation" class="phet-sim-close flex h-7 w-7 items-center justify-center rounded-full text-base leading-none">&times;</button>
         </div>
       </div>
@@ -2219,7 +2218,6 @@
         const shuffleBtn = document.getElementById('phet-shuffle-btn');
         document.getElementById('phet-modal-dept').textContent = entry.dept + ' · PhET Simulation';
         document.getElementById('phet-modal-title').textContent = sim.title;
-        document.getElementById('phet-modal-ext').href = sim.url;
         iframe.title = entry.dept + ' - ' + sim.title;
         iframe.src = sim.url;
         if (shuffleBtn) {
