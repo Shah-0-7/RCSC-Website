@@ -423,3 +423,66 @@ html[data-theme="dark"]:not([data-page="dashboard"]) #hero-learn-more-btn {
 .tab-btn:hover {
   transform: scale(1.05);
 }
+
+/* ── PhET Simulation Modal (Near-Borderless Floating Window) ────────────── */
+.phet-sim-backdrop {
+  background: rgba(244, 239, 230, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+html[data-theme="dark"] .phet-sim-backdrop {
+  background: rgba(6, 8, 12, 0.82);
+}
+
+.phet-sim-panel {
+  background: #000000;
+  border: none;
+  box-shadow:
+    -18px 28px 60px rgba(0, 0, 0, 0.36),
+    -4px 8px 18px rgba(0, 0, 0, 0.22);
+}
+
+html[data-theme="dark"] .phet-sim-panel {
+  box-shadow:
+    -18px 28px 72px rgba(0, 0, 0, 0.74),
+    0 8px 26px rgba(0, 0, 0, 0.58);
+}
+
+.phet-sim-header {
+  background: #000000;
+}
+
+.phet-sim-top-fade {
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.55) 40%,
+    rgba(0, 0, 0, 0.18) 75%,
+    rgba(0, 0, 0, 0) 100%
+  ) !important;
+}
+
+.phet-sim-action {
+  color: rgba(236, 233, 226, 0.84);
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  background: transparent;
+}
+
+.phet-sim-action:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.phet-sim-close {
+  color: rgba(236, 233, 226, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: transparent;
+}
+
+.phet-sim-close:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.14);
+}

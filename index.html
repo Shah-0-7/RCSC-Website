@@ -1262,7 +1262,7 @@
       <div class="container flex flex-wrap items-stretch justify-between gap-4 md:gap-6">
 
         <!-- MATH -->
-        <div data-aos="fade-up" data-aos-delay="0" class="dept-card group relative z-10 flex min-w-[160px] flex-1 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border border-gray-200 bg-gray-100 p-6 transition-all">
+        <div data-aos="fade-up" data-aos-delay="0" role="button" tabindex="0" data-sim-dept="math" onclick="openPhetSim('math')" onkeydown="if(event.key==='Enter'||event.key===' ')openPhetSim('math')" class="dept-card group relative z-10 flex min-w-[160px] flex-1 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border border-gray-200 bg-gray-100 p-6 transition-all">
           <div class="z-10 flex flex-1 flex-col items-center justify-center gap-3">
             <svg class="w-[80px] md:w-[100px] transition-all text-blue-500" viewBox="0 0 100 100" fill="none"
               xmlns="http://www.w3.org/2000/svg" style="color:#3b82f6;transition:filter 0.3s;">
@@ -1281,7 +1281,7 @@
         </div>
 
         <!-- PHYSICS -->
-        <div data-aos="fade-up" data-aos-delay="60" class="dept-card group relative z-10 flex min-w-[160px] flex-1 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border border-gray-200 bg-gray-100 p-6 transition-all">
+        <div data-aos="fade-up" data-aos-delay="60" role="button" tabindex="0" data-sim-dept="physics" onclick="openPhetSim('physics')" onkeydown="if(event.key==='Enter'||event.key===' ')openPhetSim('physics')" class="dept-card group relative z-10 flex min-w-[160px] flex-1 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border border-gray-200 bg-gray-100 p-6 transition-all">
           <div class="z-10 flex flex-1 flex-col items-center justify-center gap-3">
             <svg class="w-[80px] md:w-[100px] transition-all" viewBox="0 0 100 100" fill="none"
               xmlns="http://www.w3.org/2000/svg" style="color:#3b82f6;transition:filter 0.3s;">
@@ -1305,7 +1305,7 @@
         </div>
 
         <!-- CHEMISTRY -->
-        <div data-aos="fade-up" data-aos-delay="120" class="dept-card group relative z-10 flex min-w-[160px] flex-1 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border border-gray-200 bg-gray-100 p-6 transition-all">
+        <div data-aos="fade-up" data-aos-delay="120" role="button" tabindex="0" data-sim-dept="chemistry" onclick="openPhetSim('chemistry')" onkeydown="if(event.key==='Enter'||event.key===' ')openPhetSim('chemistry')" class="dept-card group relative z-10 flex min-w-[160px] flex-1 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border border-gray-200 bg-gray-100 p-6 transition-all">
           <div class="z-10 flex flex-1 flex-col items-center justify-center gap-3">
             <svg class="w-[80px] md:w-[100px] transition-all" viewBox="0 0 100 100" fill="none"
               xmlns="http://www.w3.org/2000/svg" style="color:#3b82f6;transition:filter 0.3s;">
@@ -1327,7 +1327,7 @@
         </div>
 
         <!-- BIOLOGY -->
-        <div data-aos="fade-up" data-aos-delay="180" class="dept-card group relative z-10 flex min-w-[160px] flex-1 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border border-gray-200 bg-gray-100 p-6 transition-all">
+        <div data-aos="fade-up" data-aos-delay="180" role="button" tabindex="0" data-sim-dept="biology" onclick="openPhetSim('biology')" onkeydown="if(event.key==='Enter'||event.key===' ')openPhetSim('biology')" class="dept-card group relative z-10 flex min-w-[160px] flex-1 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border border-gray-200 bg-gray-100 p-6 transition-all">
           <div class="z-10 flex flex-1 flex-col items-center justify-center gap-3">
             <svg class="w-[80px] md:w-[100px] transition-all" viewBox="0 0 100 100" fill="none"
               xmlns="http://www.w3.org/2000/svg" style="color:#3b82f6;transition:filter 0.3s;">
@@ -1383,7 +1383,7 @@
         </div>
 
         <!-- ASTRONOMY -->
-        <div data-aos="fade-up" data-aos-delay="240" class="dept-card group relative z-10 flex min-w-[160px] flex-1 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border border-gray-200 bg-gray-100 p-6 transition-all">
+        <div data-aos="fade-up" data-aos-delay="240" role="button" tabindex="0" data-sim-dept="astronomy" onclick="openPhetSim('astronomy')" onkeydown="if(event.key==='Enter'||event.key===' ')openPhetSim('astronomy')" class="dept-card group relative z-10 flex min-w-[160px] flex-1 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border border-gray-200 bg-gray-100 p-6 transition-all">
           <div class="z-10 flex flex-1 flex-col items-center justify-center gap-3">
             <svg class="w-[80px] md:w-[100px] transition-all" viewBox="0 0 100 100" fill="none"
               xmlns="http://www.w3.org/2000/svg" style="color:#3b82f6;transition:filter 0.3s;">
@@ -2102,6 +2102,169 @@
       }, 3500);
     };
   </script>
+  <!-- PhET Simulation Modal (Near-Borderless Floating Window) -->
+  <div id="phet-modal" class="phet-sim-backdrop fixed inset-0 z-[9999] hidden items-center justify-center p-4 sm:p-8" onclick="if(event.target===this)closePhetSim()" role="dialog" aria-modal="true" aria-labelledby="phet-modal-title">
+    <div class="phet-sim-panel relative flex w-full max-w-5xl flex-col overflow-hidden rounded-[18px]">
+      <!-- Overlaid Top Controls -->
+      <div class="phet-sim-header relative z-20 flex items-center justify-between gap-4 px-5 pt-4 pb-2 sm:px-6">
+        <div class="min-w-0 leading-tight">
+          <p id="phet-modal-dept" class="text-[11px] font-medium tracking-[0.06em] text-white/65"></p>
+          <h3 id="phet-modal-title" class="truncate text-lg sm:text-xl font-semibold tracking-tight text-[#ece9e2]" style="font-family: Georgia, 'Times New Roman', serif; font-style: italic;"></h3>
+        </div>
+        <div class="flex items-center gap-2.5 flex-shrink-0">
+          <button id="phet-shuffle-btn" type="button" data-no-spin onclick="shufflePhetSim()" class="phet-sim-action hidden text-xs font-medium tracking-wide" title="Load another simulation">Shuffle ↻</button>
+          <button type="button" data-no-spin onclick="fullscreenPhetSim()" class="phet-sim-action text-xs font-medium tracking-wide" title="Fullscreen">Fullscreen</button>
+          <a id="phet-modal-ext" href="#" target="_blank" rel="noopener noreferrer" data-no-spin class="phet-sim-action text-xs font-medium tracking-wide" title="Open in new tab">Open ↗</a>
+          <button type="button" data-no-spin onclick="closePhetSim()" aria-label="Close simulation" class="phet-sim-close flex h-7 w-7 items-center justify-center rounded-full text-base leading-none">&times;</button>
+        </div>
+      </div>
+
+      <!-- Full-bleed Simulation Viewport with Soft Top Fade -->
+      <div class="relative w-full bg-[#000000]" style="aspect-ratio: 16 / 10; max-height: 76vh;">
+        <iframe id="phet-iframe" src="" title="PhET Interactive Simulation" class="h-full w-full border-0" allowfullscreen allow="fullscreen"></iframe>
+        <div class="phet-sim-top-fade pointer-events-none absolute inset-x-0 top-0 z-10 h-16"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const PHET_SIMS = {
+        math: {
+          dept: 'Mathematics',
+          sims: [
+            {
+              title: 'Vector Addition',
+              url: 'https://phet.colorado.edu/sims/html/vector-addition/latest/vector-addition_en.html'
+            }
+          ]
+        },
+        physics: {
+          dept: 'Physics',
+          sims: [
+            {
+              title: 'Circuit Construction Kit: DC',
+              url: 'https://phet.colorado.edu/sims/html/circuit-construction-kit-dc/latest/circuit-construction-kit-dc_en.html'
+            },
+            {
+              title: 'Geometric Optics',
+              url: 'https://phet.colorado.edu/sims/html/geometric-optics/latest/geometric-optics_en.html'
+            },
+            {
+              title: 'Buoyancy',
+              url: 'https://phet.colorado.edu/sims/html/buoyancy/latest/buoyancy_en.html'
+            }
+          ]
+        },
+        chemistry: {
+          dept: 'Chemistry',
+          sims: [
+            {
+              title: 'Build an Atom',
+              url: 'https://phet.colorado.edu/sims/html/build-an-atom/latest/build-an-atom_en.html'
+            },
+            {
+              title: 'Diffusion',
+              url: 'https://phet.colorado.edu/sims/html/diffusion/latest/diffusion_en.html'
+            },
+            {
+              title: 'Gas Properties',
+              url: 'https://phet.colorado.edu/sims/html/gas-properties/latest/gas-properties_en.html'
+            }
+          ]
+        },
+        biology: {
+          dept: 'Biology',
+          sims: [
+            {
+              title: 'Natural Selection',
+              url: 'https://phet.colorado.edu/sims/html/natural-selection/latest/natural-selection_en.html'
+            }
+          ]
+        },
+        astronomy: {
+          dept: 'Astronomy',
+          sims: [
+            {
+              title: "Kepler's Laws",
+              url: 'https://phet.colorado.edu/sims/html/keplers-laws/latest/keplers-laws_en.html'
+            },
+            {
+              title: 'Gravity and Orbits',
+              url: 'https://phet.colorado.edu/sims/html/gravity-and-orbits/latest/gravity-and-orbits_en.html'
+            }
+          ]
+        }
+      };
+
+      const lastIndexByDept = {};
+      let activeDeptKey = null;
+
+      function pickRandomIndex(key, count) {
+        if (count <= 1) return 0;
+        const prev = lastIndexByDept[key];
+        let idx = Math.floor(Math.random() * count);
+        if (idx === prev) {
+          idx = (idx + 1 + Math.floor(Math.random() * (count - 1))) % count;
+        }
+        lastIndexByDept[key] = idx;
+        return idx;
+      }
+
+      function loadSim(key) {
+        const entry = PHET_SIMS[key];
+        if (!entry || !entry.sims.length) return;
+        const idx = pickRandomIndex(key, entry.sims.length);
+        const sim = entry.sims[idx];
+        const iframe = document.getElementById('phet-iframe');
+        const shuffleBtn = document.getElementById('phet-shuffle-btn');
+        document.getElementById('phet-modal-dept').textContent = entry.dept + ' · PhET Simulation';
+        document.getElementById('phet-modal-title').textContent = sim.title;
+        document.getElementById('phet-modal-ext').href = sim.url;
+        iframe.title = entry.dept + ' - ' + sim.title;
+        iframe.src = sim.url;
+        if (shuffleBtn) {
+          shuffleBtn.classList.toggle('hidden', entry.sims.length <= 1);
+        }
+      }
+
+      window.openPhetSim = function (key) {
+        if (!PHET_SIMS[key]) return;
+        activeDeptKey = key;
+        loadSim(key);
+        const modal = document.getElementById('phet-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      };
+
+      window.shufflePhetSim = function () {
+        if (activeDeptKey) loadSim(activeDeptKey);
+      };
+
+      window.closePhetSim = function () {
+        const modal = document.getElementById('phet-modal');
+        const iframe = document.getElementById('phet-iframe');
+        iframe.src = '';
+        activeDeptKey = null;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+      };
+
+      window.fullscreenPhetSim = function () {
+        const iframe = document.getElementById('phet-iframe');
+        if (iframe && iframe.requestFullscreen) iframe.requestFullscreen();
+      };
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          const modal = document.getElementById('phet-modal');
+          if (modal && !modal.classList.contains('hidden')) window.closePhetSim();
+        }
+      });
+    })();
+  </script>
+
   <script src="pixel-blast.js"></script>
   <script src="btn-spin.js" defer></script>
   <script>
