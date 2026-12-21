@@ -276,11 +276,37 @@ html[data-theme="dark"]:not([data-page="dashboard"]) body > div :is(h1, h2, h3, 
 
 html:not([data-page="dashboard"]) :is(
   #rcsc-nav, #rcsc-theme-fab, footer, #execIdModal, #lightbox,
-  #nwslttr_crd, #dwnld_app_container, .blog-section, .dept-card,
-  button, .badge, [class*="bg-blue"], [class*="bg-black"],
-  [class*="bg-gray-9"], [class*="bg-slate-9"], [class*="bg-emerald"], [class*="bg-red"]
-) :is(h1, h2, h3, p, span) {
+  #nwslttr_crd, #dwnld_app_container, .blog-section, .dept-card, .activity-card,
+  button, .badge, .text-white, [class*="bg-blue"], [class*="bg-black"],
+  [class*="bg-gray-9"], [class*="bg-slate-9"], [class*="bg-emerald"], [class*="bg-red"],
+  [class*="bg-gradient-"], [class*="from-[#0f172a]"], [class*="bg-[#2E2E2E]"], [style*="linear-gradient"]
+) :is(h1, h2, h3, p, span),
+html:not([data-page="dashboard"]) :is(h1, h2, h3, p, span).text-white {
   text-shadow: none !important;
+}
+
+/* ── Latest blog card colors (follow site data-theme, not OS dark mode) ──── */
+html:not([data-theme="dark"]) .frosted-blog-card h2 {
+  color: #111827;
+}
+html:not([data-theme="dark"]) .frosted-blog-card:hover h2 {
+  color: #2563eb;
+}
+html:not([data-theme="dark"]) .frosted-blog-card p {
+  color: #4b5563;
+}
+html[data-theme="dark"] .frosted-blog-card h2 {
+  color: #f9fafb;
+}
+html[data-theme="dark"] .frosted-blog-card:hover h2 {
+  color: #60a5fa;
+}
+html[data-theme="dark"] .frosted-blog-card p {
+  color: #9ca3af;
+}
+html[data-theme="dark"] .frosted-blog-card .blog-tag-pill {
+  background-color: rgba(30, 58, 138, 0.45) !important;
+  color: #60a5fa !important;
 }
 
 html[data-theme="dark"]:not([data-page="dashboard"]) #rcsc-typewriter {
@@ -387,11 +413,13 @@ html[data-theme="dark"]:not([data-page="dashboard"]) #hero-learn-more-btn {
 
 /* ── Subtle scale-up hover for non-spin / excluded buttons ───────────────── */
 [data-no-spin],
-.tab-pill {
+.tab-pill,
+.tab-btn {
   transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease !important;
 }
 
 [data-no-spin]:hover,
-.tab-pill:hover {
+.tab-pill:hover,
+.tab-btn:hover {
   transform: scale(1.05);
 }

@@ -31,7 +31,7 @@
     if (el.hasAttribute('data-no-spin')) return true;
     if (el.id === 'rcsc-theme-fab') return true;
     if (el.closest('#rcsc-nav, footer, .photo-thumb, .cropper-container, #lightbox')) return true;
-    if (el.classList.contains('del-btn') || el.classList.contains('sidebar-link') || el.classList.contains('tab-pill')) return true;
+    if (el.classList.contains('del-btn') || el.classList.contains('sidebar-link') || el.classList.contains('tab-pill') || el.classList.contains('tab-btn')) return true;
     if (el.disabled) return true;
 
     const text = (el.textContent || '').replace(/\s+/g, ' ').trim();

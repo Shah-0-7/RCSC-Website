@@ -1942,12 +1942,12 @@
           <a class="group frosted-blog-card flex flex-col rounded-2xl p-5 transition-all hover:-translate-y-1 hover:shadow-xl" href="blog.html">
             <img src="${p.thumbnail || 'logo.png'}" alt="${p.title}" class="mb-4 h-40 w-full rounded-xl object-cover" onerror="this.src='logo.png'" />
             <div class="flex flex-wrap items-center gap-2">
-              ${(p.tags || 'Club').split(',').filter(Boolean).map(t => `<span class="rounded-full bg-blue-50 dark:bg-blue-950/50 px-2.5 py-0.5 text-xs font-medium text-blue-600 dark:text-blue-400">${t.trim()}</span>`).join('')}
+              ${(p.tags || 'Club').split(',').filter(Boolean).map(t => `<span class="blog-tag-pill rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-600">${t.trim()}</span>`).join('')}
             </div>
-            <h2 class="mt-2 font-sans text-xl font-bold leading-snug text-gray-900 dark:text-white transition-colors group-hover:text-blue-600">
+            <h2 class="mt-2 font-sans text-xl font-bold leading-snug text-gray-900 transition-colors group-hover:text-blue-600">
               ${p.title}
             </h2>
-            <p class="mt-1 line-clamp-3 text-sm text-gray-600 dark:text-gray-400">
+            <p class="mt-1 line-clamp-3 text-sm text-gray-600">
               ${p.excerpt || p.content || ''}
             </p>
             <div class="mt-auto flex items-center gap-2 pt-3 text-xs text-gray-400">
