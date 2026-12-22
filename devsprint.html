@@ -212,6 +212,9 @@
     box-shadow: 0 12px 32px -4px rgba(0,0,0,0.5);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   }
+  #rcsc-nav .n-dropdown::before {
+    content: ''; position: absolute; top: -12px; left: 0; right: 0; height: 12px;
+  }
   #rcsc-nav .n-drop-wrap:hover .n-dropdown,
   #rcsc-nav .n-drop-wrap:focus-within .n-dropdown { display: block; }
   #rcsc-nav .n-dropdown a {
@@ -720,17 +723,42 @@
     }
 
     /* Desktop: hover slides the pill (only while not navigating) */
+    function resetPill() {
+      if (topActive) movePill(topActive, false);
+      else { topPill.style.width = '0'; topPill.style.opacity = '0'; }
+    }
+    var dropWrap = topLinks.querySelector('.n-drop-wrap');
+    var dropBtn  = dropWrap ? dropWrap.querySelector('.n-link') : null;
+    function isDropOpen() {
+      return !!(dropWrap && (dropWrap.matches(':hover') || dropWrap.matches(':focus-within')));
+    }
     topLinks.querySelectorAll('.n-link').forEach(function(link) {
       link.addEventListener('mouseenter', function() {
         if (isNavigating) return;
         if (window.innerWidth >= 768) movePill(link, false);
       });
     });
+    if (dropWrap && dropBtn) {
+      dropWrap.addEventListener('mouseenter', function() {
+        if (isNavigating) return;
+        if (window.innerWidth >= 768) movePill(dropBtn, false);
+      });
+      dropWrap.addEventListener('focusin', function() {
+        if (isNavigating) return;
+        if (window.innerWidth >= 768) movePill(dropBtn, false);
+      });
+      dropWrap.addEventListener('focusout', function(e) {
+        if (isNavigating) return;
+        if (window.innerWidth >= 768 && !dropWrap.contains(e.relatedTarget) && !dropWrap.matches(':hover')) {
+          resetPill();
+        }
+      });
+    }
     topLinks.addEventListener('mouseleave', function() {
       if (isNavigating) return;
       if (window.innerWidth >= 768) {
-        if (topActive) movePill(topActive, false);
-        else { topPill.style.width = '0'; topPill.style.opacity = '0'; }
+        if (isDropOpen() && dropBtn) movePill(dropBtn, false);
+        else resetPill();
       }
     });
 

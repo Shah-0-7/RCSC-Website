@@ -338,11 +338,22 @@ html[data-theme="dark"] {
   z-index: 1;
   overflow: hidden;
   isolation: isolate;
-  transition: color 500ms ease, border-color 500ms ease, background-color 0.3s ease, box-shadow 0.3s ease !important;
+  background-clip: padding-box;
+  transition: color 500ms ease, border-color 500ms ease, background-position 500ms ease, box-shadow 0.3s ease !important;
 }
 
 html:not([data-page="dashboard"]) .rcsc-btn-spin {
-  background-color: var(--rcsc-btn-bg) !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(
+    to top,
+    var(--rcsc-btn-wipe) 0%,
+    var(--rcsc-btn-wipe) 50%,
+    var(--rcsc-btn-bg) 50%,
+    var(--rcsc-btn-bg) 100%
+  ) !important;
+  background-size: 100% 220% !important;
+  background-position: 0% 0% !important;
+  background-repeat: no-repeat !important;
   color: var(--rcsc-btn-text) !important;
   border-color: var(--rcsc-btn-bg) !important;
 }
@@ -352,25 +363,17 @@ html:not([data-page="dashboard"]) .rcsc-btn-spin {
 }
 
 .rcsc-btn-spin::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 0%;
-  z-index: -1;
-  pointer-events: none;
-  background-color: var(--rcsc-btn-wipe);
-  transition: height 500ms ease;
+  content: none;
 }
 
-.rcsc-btn-spin:hover {
+html:not([data-page="dashboard"]) .rcsc-btn-spin:hover {
+  background-position: 0% 100% !important;
   color: var(--rcsc-btn-hover-text) !important;
   border-color: var(--rcsc-btn-wipe) !important;
 }
 
 .rcsc-btn-spin:hover::before {
-  height: 100%;
+  content: none;
 }
 
 .rcsc-btn-spin:hover .rcsc-btn-letter,
@@ -396,17 +399,19 @@ html:not([data-page="dashboard"]) .rcsc-btn-spin {
 
 /* ── Hero "LEARN MORE" button: dark in light mode, light in dark mode ───── */
 html:not([data-page="dashboard"]) #hero-learn-more-btn {
+  --rcsc-btn-bg: #111827;
   --rcsc-btn-wipe: #3b82f6;
+  --rcsc-btn-text: #ffffff;
   --rcsc-btn-hover-text: #ffffff;
-  background-color: #111827 !important;
   color: #ffffff !important;
   border-color: #111827 !important;
 }
 
 html[data-theme="dark"]:not([data-page="dashboard"]) #hero-learn-more-btn {
+  --rcsc-btn-bg: #f9fafb;
   --rcsc-btn-wipe: #3b82f6;
+  --rcsc-btn-text: #111827;
   --rcsc-btn-hover-text: #ffffff;
-  background-color: #f9fafb !important;
   color: #111827 !important;
   border-color: #f9fafb !important;
 }
